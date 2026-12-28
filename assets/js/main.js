@@ -328,7 +328,7 @@
         estBookBtn.dataset.issue = `${issue.label} (est. ${fmtINR(low)}–${fmtINR(high)})`;
       }
       if (estWaBtn) {
-        const msg = `Hi ${DATA.brand.name}, I checked the online estimate for ${cfg.label} (${subtype}) — ${issue.label}: ${fmtINR(low)}–${fmtINR(high)}. Can I book a ₹199 inspection?`;
+        const msg = `Hi ${DATA.brand.name}, I checked the online estimate for ${cfg.label} (${subtype}) — ${issue.label}: ${fmtINR(low)}–${fmtINR(high)}. Can I book a ₹299 inspection?`;
         estWaBtn.href = `https://wa.me/${DATA.brand.whatsappNumber}?text=${encodeURIComponent(msg)}`;
       }
     }
@@ -377,7 +377,7 @@
         rrReason.textContent = `At ${costPct}% of a new unit (${fmtINR(newCost)}) with a 9-month warranty, repairing saves ${fmtINR(newCost - repairCost)} today.`;
         if (rrMeter) rrMeter.style.backgroundColor = "#3fc1b7";
         if (rrCta) {
-          rrCta.textContent = "Book ₹199 Diagnosis";
+          rrCta.textContent = "Book ₹299 Diagnosis";
           rrCta.dataset.appliance = spec.label;
           rrCta.dataset.issue = `Repair evaluation (${age} yrs old, quote ${fmtINR(repairCost)})`;
         }
@@ -385,7 +385,7 @@
         rrBadge.className = "verdict-badge verdict-badge--borderline";
         rrBadge.textContent = "Borderline — Inspect First";
         rrHeadline.textContent = "Get a second-opinion quote";
-        rrReason.textContent = `Repair sits near the 50% rule threshold for a ${age}-year-old ${spec.label.toLowerCase()}. A ₹199 inspection confirms if a lower-cost part fix is viable.`;
+        rrReason.textContent = `Repair sits near the 50% rule threshold for a ${age}-year-old ${spec.label.toLowerCase()}. A ₹299 inspection confirms if a lower-cost part fix is viable.`;
         if (rrMeter) rrMeter.style.backgroundColor = "#e0a12d";
         if (rrCta) {
           rrCta.textContent = "Request Second Opinion";
@@ -514,7 +514,7 @@
           : { ticket_id: "WWS-REQ" };
 
         const msg = [
-          `Hi ${DATA.brand.name} (${saved.ticket_id}), I submitted a ₹199 doorstep visit request:`,
+          `Hi ${DATA.brand.name} (${saved.ticket_id}), I submitted a ₹299 doorstep visit request:`,
           `• Appliance: ${payload.appliance}`,
           `• Issue: ${payload.issue || "Inspection requested"}`,
           `• Locality: ${payload.locality}`,

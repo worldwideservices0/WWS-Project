@@ -18,7 +18,7 @@ window.WWS_DATA = {
     email: "care@worldwideservices.in", // TODO: Replace with your real email
     address: "Bengaluru, Karnataka, India", // TODO: Add exact street address & PIN for Local SEO
     hours: "Mon – Sun · Open 24 Hours (Emergency Visits Available)",
-    inspectionFee: 199,
+    inspectionFee: 299,
     warrantyMonths: 9,
     yearsExperience: 12,
     appliancesRepaired: 15000,
@@ -40,12 +40,12 @@ window.WWS_DATA = {
     {
       factor: "Visit & Inspection Fee",
       typical: "Charged separately on top of labour",
-      wws: "Flat ₹199 visit — adjusted toward labour if you proceed"
+      wws: "Flat ₹299 visit — adjusted toward labour if you proceed"
     },
     {
       factor: "Pricing Approval",
       typical: "Verbal estimate, surprise add-ons mid-job",
-      wws: "Fixed quote approved first; decline freely for just ₹199"
+      wws: "Fixed quote approved first; decline freely for just ₹299"
     },
     {
       factor: "Spare Parts",
@@ -74,17 +74,17 @@ window.WWS_DATA = {
     },
     {
       index: "02",
-      tag: "₹199 DOORSTEP DIAGNOSIS",
+      tag: "₹299 DOORSTEP DIAGNOSIS",
       title: "In-house uniformed specialist inspects at home",
       body: "Your home never gets random marketplace contractors. A trained Worldwide Services technician tests voltage, sensors, drainage, pressure, and compressor health beside you.",
-      meta: "Flat ₹199 inspection anywhere in Bengaluru"
+      meta: "Flat ₹299 inspection anywhere in Bengaluru"
     },
     {
       index: "03",
       tag: "PRICE-FIRST APPROVAL",
       title: "Fixed quote before any wrench turns",
       body: "Every part quote comes from a published checklist. Genuine vs compatible options are laid out plainly with warranty differences—approve the exact total, or stop right there.",
-      meta: "₹199 visit adjusts toward labour when you proceed"
+      meta: "₹299 visit adjusts toward labour when you proceed"
     },
     {
       index: "04",
@@ -260,12 +260,12 @@ window.WWS_DATA = {
 
   faqs: [
     {
-      q: "What does the ₹199 inspection visit include?",
-      a: "A trained Worldwide Services technician visits your home anywhere in Bengaluru, performs a full electrical and mechanical diagnosis, and shares a fixed written quote before work begins. If you approve the repair, the ₹199 visit fee is counted toward labour—so you never pay both visit and separate labour."
+      q: "What does the ₹299 inspection visit include?",
+      a: "A trained Worldwide Services technician visits your home anywhere in Bengaluru, performs a full electrical and mechanical diagnosis, and shares a fixed written quote before work begins. If you approve the repair, the ₹299 visit fee is counted toward labour—so you never pay both visit and separate labour."
     },
     {
       q: "Do I have to proceed after diagnosis?",
-      a: "No. Our price-first rule means you can decline freely. If you decide not to repair, you only pay the ₹199 inspection visit and nothing more."
+      a: "No. Our price-first rule means you can decline freely. If you decide not to repair, you only pay the ₹299 inspection visit and nothing more."
     },
     {
       q: "What does the 9-month warranty cover?",
