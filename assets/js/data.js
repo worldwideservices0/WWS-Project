@@ -101,10 +101,10 @@ window.WWS_DATA = {
       subtitle: "Front-Load · Top-Load · Semi & Fully Automatic",
       viewBox: "0 0 420 320",
       nodes: [
-        { id: 1, x: 145, y: 112, code: "IE / 4E / E17", part: "Inlet Solenoid Valve", issue: "Slow filling or zero water intake", range: "₹650 – ₹1,450" },
-        { id: 2, x: 210, y: 185, code: "UE / E32", part: "Drum Suspension & Bearings", issue: "Loud banging, vibration or unbalanced spin", range: "₹1,200 – ₹3,400" },
-        { id: 3, x: 288, y: 162, code: "dE / E16", part: "Door Interlock Switch", issue: "Door won't lock or cycle refuses to start", range: "₹700 – ₹1,650" },
-        { id: 4, x: 245, y: 266, code: "OE / 5E / E18", part: "Drain Pump & Filter Assembly", issue: "Water trapped inside drum after wash", range: "₹850 – ₹1,850" }
+        { id: 1, x: 145, y: 112, code: "IE / 4E / E17", part: "Inlet Solenoid Valve", issue: "Slow filling or zero water intake", range: "Depends on what needs to be repaired" },
+        { id: 2, x: 210, y: 185, code: "UE / E32", part: "Drum Suspension & Bearings", issue: "Loud banging, vibration or unbalanced spin", range: "Depends on what needs to be repaired" },
+        { id: 3, x: 288, y: 162, code: "dE / E16", part: "Door Interlock Switch", issue: "Door won't lock or cycle refuses to start", range: "Depends on what needs to be repaired" },
+        { id: 4, x: 245, y: 266, code: "OE / 5E / E18", part: "Drain Pump & Filter Assembly", issue: "Water trapped inside drum after wash", range: "Depends on what needs to be repaired" }
       ]
     },
     fridge: {
@@ -112,10 +112,10 @@ window.WWS_DATA = {
       subtitle: "Single · Double · Triple · Side-by-Side",
       viewBox: "0 0 420 320",
       nodes: [
-        { id: 1, x: 210, y: 82, code: "Er FF", part: "Evaporator Fan & Defrost Sensor", issue: "Freezer cold, fresh-food section warm", range: "₹750 – ₹1,800" },
-        { id: 2, x: 274, y: 146, code: "Seal / Dew", part: "Magnetic Door Gasket", issue: "Moisture buildup, frost, high electricity bill", range: "₹900 – ₹2,100" },
-        { id: 3, x: 152, y: 204, code: "PCB / Relay", part: "Inverter Control Board", issue: "Beeping display, intermittent restarts", range: "₹1,400 – ₹3,600" },
-        { id: 4, x: 226, y: 262, code: "Low Cool", part: "Compressor & Sealed Gas Loop", issue: "Warm interiors, leak check before gas charge", range: "₹1,650 – ₹5,800" }
+        { id: 1, x: 210, y: 82, code: "Er FF", part: "Evaporator Fan & Defrost Sensor", issue: "Freezer cold, fresh-food section warm", range: "Depends on what needs to be repaired" },
+        { id: 2, x: 274, y: 146, code: "Seal / Dew", part: "Magnetic Door Gasket", issue: "Moisture buildup, frost, high electricity bill", range: "Depends on what needs to be repaired" },
+        { id: 3, x: 152, y: 204, code: "PCB / Relay", part: "Inverter Control Board", issue: "Beeping display, intermittent restarts", range: "Depends on what needs to be repaired" },
+        { id: 4, x: 226, y: 262, code: "Low Cool", part: "Compressor & Sealed Gas Loop", issue: "Warm interiors, leak check before gas charge", range: "Depends on what needs to be repaired" }
       ]
     },
     ac: {
@@ -123,10 +123,10 @@ window.WWS_DATA = {
       subtitle: "Inverter Split · Non-Inverter · Window Units",
       viewBox: "0 0 420 320",
       nodes: [
-        { id: 1, x: 145, y: 120, code: "CH05 / E1", part: "Indoor PCB & Comm Sensor", issue: "Error blinking, indoor-outdoor link lost", range: "₹1,100 – ₹3,200" },
-        { id: 2, x: 245, y: 118, code: "Low Air", part: "Evaporator Coil & Blower", issue: "Weak airflow, foul smell, jet-wash service", range: "₹599 – ₹1,299" },
-        { id: 3, x: 295, y: 174, code: "Leak Drop", part: "Drain Tray & Condensate Pipe", issue: "Water dripping down interior wall", range: "₹450 – ₹999" },
-        { id: 4, x: 210, y: 246, code: "H6 / Frost", part: "Capacitor, Leak Fix & Gas Charge", issue: "Warm air blowing; leak traced prior to refill", range: "₹1,800 – ₹3,600" }
+        { id: 1, x: 145, y: 120, code: "CH05 / E1", part: "Indoor PCB & Comm Sensor", issue: "Error blinking, indoor-outdoor link lost", range: "Depends on what needs to be repaired" },
+        { id: 2, x: 245, y: 118, code: "Low Air", part: "Evaporator Coil & Blower", issue: "Weak airflow, foul smell, jet-wash service", range: "Depends on what needs to be repaired" },
+        { id: 3, x: 295, y: 174, code: "Leak Drop", part: "Drain Tray & Condensate Pipe", issue: "Water dripping down interior wall", range: "Depends on what needs to be repaired" },
+        { id: 4, x: 210, y: 246, code: "H6 / Frost", part: "Capacitor, Leak Fix & Gas Charge", issue: "Warm air blowing; leak traced prior to refill", range: "Depends on what needs to be repaired" }
       ]
     },
     microwave: {
@@ -134,10 +134,10 @@ window.WWS_DATA = {
       subtitle: "Solo · Grill · Convection Models",
       viewBox: "0 0 420 320",
       nodes: [
-        { id: 1, x: 274, y: 126, code: "Keypad", part: "Membrane Touch Panel", issue: "Buttons unresponsive or auto-pressing", range: "₹850 – ₹1,950" },
-        { id: 2, x: 178, y: 178, code: "No Heat", part: "Magnetron & HV Diode", issue: "Runs and lights up, food stays cold", range: "₹1,150 – ₹2,800" },
-        { id: 3, x: 132, y: 226, code: "Spark", part: "Waveguide Mica Sheet", issue: "Sparking sound inside cavity during heat", range: "₹450 – ₹850" },
-        { id: 4, x: 228, y: 248, code: "No Spin", part: "Turntable Coupler & Motor", issue: "Glass tray stopped rotating mid-cycle", range: "₹550 – ₹1,250" }
+        { id: 1, x: 274, y: 126, code: "Keypad", part: "Membrane Touch Panel", issue: "Buttons unresponsive or auto-pressing", range: "Depends on what needs to be repaired" },
+        { id: 2, x: 178, y: 178, code: "No Heat", part: "Magnetron & HV Diode", issue: "Runs and lights up, food stays cold", range: "Depends on what needs to be repaired" },
+        { id: 3, x: 132, y: 226, code: "Spark", part: "Waveguide Mica Sheet", issue: "Sparking sound inside cavity during heat", range: "Depends on what needs to be repaired" },
+        { id: 4, x: 228, y: 248, code: "No Spin", part: "Turntable Coupler & Motor", issue: "Glass tray stopped rotating mid-cycle", range: "Depends on what needs to be repaired" }
       ]
     }
   },

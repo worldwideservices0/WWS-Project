@@ -318,17 +318,14 @@
       const cfg = DATA.estimator[estApp.value];
       const issue = cfg.issues[Number(estIssue.value)] || cfg.issues[0];
       const subtype = estSub?.value || cfg.subtypes[0];
-      const factor = subtype.includes("Side-by-Side") || subtype.includes("Front-Load") || subtype.includes("Inverter") ? 1.12 : 1.0;
-      const low = Math.round((issue.min * factor) / 50) * 50;
-      const high = Math.round((issue.max * factor) / 50) * 50;
-      estPrice.textContent = `${fmtINR(low)} – ${fmtINR(high)}`;
-      if (estNote) estNote.textContent = issue.note;
+      estPrice.textContent = "Depends on what needs to be repaired";
+      if (estNote) estNote.textContent = `${issue.note} Exact price is confirmed after inspection depending on what needs to be repaired.`;
       if (estBookBtn) {
         estBookBtn.dataset.appliance = `${cfg.label} (${subtype})`;
-        estBookBtn.dataset.issue = `${issue.label} (est. ${fmtINR(low)}–${fmtINR(high)})`;
+        estBookBtn.dataset.issue = `${issue.label} (quote after inspection)`;
       }
       if (estWaBtn) {
-        const msg = `Hi ${DATA.brand.name}, I checked the online estimate for ${cfg.label} (${subtype}) — ${issue.label}: ${fmtINR(low)}–${fmtINR(high)}. Can I book a ₹299 inspection?`;
+        const msg = `Hi ${DATA.brand.name}, I need a repair quote for ${cfg.label} (${subtype}) — ${issue.label}. Can I book a ₹299 visit & inspection?`;
         estWaBtn.href = `https://wa.me/${DATA.brand.whatsappNumber}?text=${encodeURIComponent(msg)}`;
       }
     }
