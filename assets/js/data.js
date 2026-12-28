@@ -12,9 +12,9 @@ window.WWS_DATA = {
     domain: "https://worldwideservices.in", // TODO: Update to your exact live domain
     city: "Bengaluru",
     region: "Karnataka",
-    phoneDisplay: "+91 98XXX XXXXX", // TODO: Replace with your real business number
-    phoneRaw: "+919800000000", // TODO: Replace with real tel: digits
-    whatsappNumber: "919800000000", // TODO: Replace with real WhatsApp digits (no +)
+    phoneDisplay: "+91 81500 27079",
+    phoneRaw: "+918150027079",
+    whatsappNumber: "918150027079",
     email: "care@worldwideservices.in", // TODO: Replace with your real email
     address: "Bengaluru, Karnataka, India", // TODO: Add exact street address & PIN for Local SEO
     hours: "Mon – Sun · Open 24 Hours (Emergency Visits Available)",
@@ -210,6 +210,16 @@ window.WWS_DATA = {
         { id: "touch", label: "Keypad buttons unresponsive", min: 850, max: 1950, note: "Membrane switch replacement or ribbon reseating." },
         { id: "plate", label: "Turntable tray stopped rotating", min: 550, max: 1250, note: "Coupler wheel or synchronous turntable motor." }
       ]
+    },
+    tv: {
+      label: "TV (LED / Smart TV)",
+      subtypes: ["LED / FHD", "4K Smart TV", "OLED / QLED"],
+      issues: [
+        { id: "backlight", label: "Sound works, screen dark / dim", min: 1200, max: 3200, note: "Common LED backlight strip replacement done carefully." },
+        { id: "power", label: "No power / dead TV / blinking light", min: 950, max: 2600, note: "Power supply board checked at component level first." },
+        { id: "display", label: "Lines / flicker / no picture", min: 1400, max: 4500, note: "T-Con board, ribbon, or panel bonding diagnosis." },
+        { id: "motherboard", label: "Smart TV stuck on logo / HDMI fault", min: 1300, max: 3400, note: "Mainboard repair or software/firmware recovery." }
+      ]
     }
   },
 
@@ -217,14 +227,15 @@ window.WWS_DATA = {
     washer: { label: "Washing Machine", years: 10, typicalNew: 32000 },
     fridge: { label: "Refrigerator", years: 12, typicalNew: 38000 },
     ac: { label: "Air Conditioner", years: 10, typicalNew: 36000 },
-    microwave: { label: "Microwave Oven", years: 8, typicalNew: 14000 }
+    microwave: { label: "Microwave Oven", years: 8, typicalNew: 14000 },
+    tv: { label: "TV (LED / Smart TV)", years: 7, typicalNew: 34000 }
   },
 
   localities: {
-    South: ["HSR Layout", "Koramangala", "JP Nagar", "Jayanagar", "Banashankari", "BTM Layout", "Bommanahalli", "Hongasandra", "Garvebhavipalya", "Begur", "Arekere", "Hulimavu", "Bannerghatta Road", "Electronic City", "Kudlu Gate", "Singasandra", "Gottigere", "Uttarahalli"],
+    South: ["Koramangala", "HSR Layout", "Electronic City", "JP Nagar", "Jayanagar", "Banashankari", "BTM Layout", "Bommanahalli", "Hongasandra", "Garvebhavipalya", "Begur", "Arekere", "Hulimavu", "Bannerghatta Road", "Kudlu Gate", "Singasandra", "Gottigere", "Uttarahalli"],
     Central: ["Indiranagar", "MG Road", "Ulsoor", "Domlur", "Richmond Town", "Shivajinagar", "Shantinagar", "Lavelle Road", "Basavanagudi", "Wilson Garden", "Sadashivanagar", "Frazer Town"],
     East: ["Whitefield", "Marathahalli", "Bellandur", "Sarjapur Road", "KR Puram", "Mahadevapura", "CV Raman Nagar", "Brookefield", "Varthur", "Kadugodi", "Hoodi", "Kaggadasapura", "Old Airport Road", "Panathur"],
-    North: ["Yelahanka", "Hebbal", "RT Nagar", "Manyata Tech Park", "Sahakar Nagar", "Thanisandra", "Hennur", "Kalyan Nagar", "Banaswadi", "HRBR Layout", "Vidyaranyapura", "Jakkur", "Sanjaynagar"],
+    North: ["HBR Layout", "Yelahanka", "Hebbal", "RT Nagar", "Manyata Tech Park", "Sahakar Nagar", "Thanisandra", "Hennur", "Kalyan Nagar", "Banaswadi", "HRBR Layout", "Vidyaranyapura", "Jakkur", "Sanjaynagar"],
     West: ["Malleshwaram", "Rajajinagar", "Vijayanagar", "Basaveshwar Nagar", "Nagarbhavi", "Kengeri", "Yeshwanthpur", "Peenya", "RR Nagar", "Jalahalli", "Magadi Road", "Chandra Layout"]
   },
 
@@ -274,7 +285,7 @@ window.WWS_DATA = {
     },
     {
       q: "Can you supply a new appliance if repair doesn't make sense?",
-      a: "Yes. If our Repair-or-Replace check shows buying new is smarter, we source brand-new washing machines, refrigerators, ACs, and microwaves with full manufacturer warranty and GST invoice, delivered and installed directly in Bengaluru."
+      a: "Yes. If our Repair-or-Replace check shows buying new is smarter, we source brand-new washing machines, refrigerators, ACs, microwaves, and TVs with full manufacturer warranty and GST invoice, delivered and installed directly in Bengaluru."
     },
     {
       q: "Are emergency visits available outside office hours?",
