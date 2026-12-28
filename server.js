@@ -104,7 +104,23 @@ function serveStatic(req, res, pathname) {
     res.end();
     return;
   }
-  let target = pathname === "/" ? "/index.html" : pathname;
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  let target = normalized === "/" || normalized === "/index" ? "/index.html"
+    : normalized === "/admin" ? "/admin.html"
+    : normalized;
+
+  // Refresh-safe SPA fallback for clean page routes (never exposes dotfiles, /api, /lib, or missing assets)
+  const isCleanPageRoute =
+    !PUBLIC_FILES.has(target) &&
+    !target.startsWith("/assets/") &&
+    !target.startsWith("/api/") &&
+    !target.startsWith("/lib/") &&
+    !target.startsWith("/.") &&
+    !path.extname(target);
+  if (isCleanPageRoute && String(req.headers.accept || "").includes("text/html")) {
+    target = "/index.html";
+  }
+
   if (!PUBLIC_FILES.has(target) && !target.startsWith("/assets/")) {
     res.statusCode = 404;
     res.end("Not Found");
@@ -143,7 +159,14 @@ if (process.argv.includes("--reset-password")) {
 } else {
   const port = Number(process.env.PORT || 3000);
   const server = http.createServer((req, res) => {
-    const pathname = new URL(req.url, `http://${req.headers.host || "localhost"}`).pathname;
+    let pathname = "/";
+    try {
+      pathname = decodeURIComponent(new URL(req.url || "/", `http://${req.headers.host || "localhost"}`).pathname);
+    } catch {
+      res.statusCode = 400;
+      res.end("Bad Request");
+      return;
+    }
     if (pathname.startsWith("/api/")) {
       return handleApi(req, res);
     }
