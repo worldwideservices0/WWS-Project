@@ -156,5 +156,23 @@ if (process.argv.includes("--reset-password")) {
     if (!process.env.TURSO_AUTH_TOKEN) {
       console.warn("WARNING: TURSO_AUTH_TOKEN is not set yet. Copy .env.example to .env and add your Turso token.");
     }
+
+    /* Optional keep-alive ping (every 13 min) for Render Free tier.
+       Uses KEEP_ALIVE_URL if set, or Render's built-in RENDER_EXTERNAL_URL. */
+    const keepAliveBase = String(process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || "").trim().replace(/\/+$/, "");
+    if (keepAliveBase && process.env.DISABLE_KEEP_ALIVE !== "true") {
+      const pingUrl = `${keepAliveBase}/api/ping`;
+      const intervalMs = 13 * 60 * 1000;
+      const timer = setInterval(async () => {
+        try {
+          const r = await fetch(pingUrl, { signal: AbortSignal.timeout(10000) });
+          console.log(`[KEEP-ALIVE] ${pingUrl} -> ${r.status}`);
+        } catch (err) {
+          console.warn(`[KEEP-ALIVE] failed: ${err.message}`);
+        }
+      }, intervalMs);
+      if (typeof timer.unref === "function") timer.unref();
+      console.log(`Keep-alive ping active every 13m -> ${pingUrl}`);
+    }
   });
 }
