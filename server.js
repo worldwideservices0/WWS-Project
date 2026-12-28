@@ -105,6 +105,12 @@ function serveStatic(req, res, pathname) {
     return;
   }
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (normalized === "/admin.html") {
+    res.statusCode = 301;
+    res.setHeader("Location", "/admin");
+    res.end();
+    return;
+  }
   let target = normalized === "/" || normalized === "/index" ? "/index.html"
     : normalized === "/admin" ? "/admin.html"
     : normalized;
@@ -174,7 +180,7 @@ if (process.argv.includes("--reset-password")) {
   });
   server.listen(port, () => {
     console.log(`Worldwide Services server running at http://localhost:${port}`);
-    console.log(`Admin Dashboard: http://localhost:${port}/admin.html`);
+    console.log(`Admin Dashboard: http://localhost:${port}/admin`);
     console.log(`Allowed Admin Email: ${sec.ALLOWED_ADMIN_EMAIL}`);
     if (!process.env.TURSO_AUTH_TOKEN) {
       console.warn("WARNING: TURSO_AUTH_TOKEN is not set yet. Copy .env.example to .env and add your Turso token.");

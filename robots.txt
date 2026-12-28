@@ -1,6 +1,7 @@
 # Update the Sitemap URL below to your live production domain before deploying.
 User-agent: *
 Allow: /
+Disallow: /admin
 Disallow: /admin.html
 
 Sitemap: https://worldwideservices.in/sitemap.xml
