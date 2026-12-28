@@ -1,0 +1,13 @@
+{
+  "name": "worldwide-services-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Worldwide Services — zero-dependency website, Turso (libSQL) lead API, and single-admin dashboard.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "reset-password": "node server.js --reset-password"
+  }
+}

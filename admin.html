@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Leads Dashboard — Worldwide Services</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/admin.css" />
+</head>
+<body>
+  <!-- Auth Gate (used in supabase / api mode; skipped in local preview) -->
+  <section class="auth-screen" id="auth-screen" hidden>
+    <form class="auth-card" id="auth-form">
+      <div class="auth-brand">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="31" height="31" rx="7" fill="#101417" />
+          <path d="M9.5 13L13.5 23.5L18 15L22.5 23.5L26.5 13" stroke="#f0ece4" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="27.5" cy="9" r="2.2" fill="#d95829" />
+        </svg>
+        <span>Worldwide Services</span>
+      </div>
+      <h1 id="auth-heading">Admin Sign In</h1>
+      <p class="auth-sub" id="auth-sub">Single-account access locked exclusively to <strong>worldwideservices0011@gmail.com</strong>.</p>
+      <div class="auth-error" id="auth-error" hidden></div>
+      <div id="auth-info" style="padding:0.65rem 0.85rem;border-radius:6px;background:var(--teal-soft);color:var(--teal);font-size:0.84rem;margin-bottom:1rem;" hidden></div>
+
+      <div class="field" style="margin-bottom:0.85rem;">
+        <label for="auth-email">Admin Email (Locked)</label>
+        <input id="auth-email" class="input" type="email" style="width:100%;" value="worldwideservices0011@gmail.com" required autocomplete="username" />
+      </div>
+
+      <!-- Optional setup secret (only displayed on first-time setup if SETUP_SECRET is enabled) -->
+      <div class="field" id="setup-key-field" style="margin-bottom:0.85rem;" hidden>
+        <label for="auth-setup-key">Setup Secret</label>
+        <input id="auth-setup-key" class="input" type="password" style="width:100%;" placeholder="Server SETUP_SECRET" />
+      </div>
+
+      <!-- Reset method fields (code OR recovery key) -->
+      <div id="reset-fields" hidden style="display:grid;gap:0.75rem;margin-bottom:0.85rem;">
+        <div class="field">
+          <label for="auth-reset-code">6-Digit Email Code</label>
+          <div style="display:flex;gap:0.5rem;">
+            <input id="auth-reset-code" class="input tabular" type="text" style="flex:1;" placeholder="123456" inputmode="numeric" maxlength="6" />
+            <button type="button" class="btn btn--outline btn--sm" id="send-code-btn">Send Code</button>
+          </div>
+        </div>
+        <div class="field" id="reset-key-wrap">
+          <label for="auth-reset-key">Or Recovery Key (ADMIN_RESET_KEY)</label>
+          <input id="auth-reset-key" class="input" type="password" style="width:100%;" placeholder="Optional server recovery key" />
+        </div>
+      </div>
+
+      <div class="field" id="password-field" style="margin-bottom:0.85rem;">
+        <label for="auth-password" id="password-label">Password</label>
+        <input id="auth-password" class="input" type="password" style="width:100%;" minlength="6" required autocomplete="current-password" />
+      </div>
+
+      <div class="field" id="confirm-field" style="margin-bottom:1.05rem;" hidden>
+        <label for="auth-confirm">Confirm Password</label>
+        <input id="auth-confirm" class="input" type="password" style="width:100%;" minlength="6" autocomplete="new-password" />
+      </div>
+
+      <button type="submit" class="btn btn--primary" id="auth-submit-btn" style="width:100%;padding:0.72rem;">Sign In</button>
+
+      <div style="margin-top:0.95rem;display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;gap:0.75rem;flex-wrap:wrap;">
+        <button type="button" id="toggle-reset-btn" style="color:var(--accent);font-weight:600;text-decoration:underline;">Forgot / Recreate Password?</button>
+        <a href="index.html" style="color:var(--ink-subtle);text-decoration:underline;">← Back to Website</a>
+      </div>
+    </form>
+  </section>
+
+  <!-- Main Dashboard -->
+  <div id="dashboard-shell" hidden>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="header-brand">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="31" height="31" rx="7" stroke="#f0ece4" stroke-width="1.8" />
+            <path d="M9.5 13L13.5 23.5L18 15L22.5 23.5L26.5 13" stroke="#f0ece4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="27.5" cy="9" r="2.2" fill="#d95829" />
+          </svg>
+          <span>WWS Admin</span>
+          <span class="mode-pill" id="mode-pill">Local Preview</span>
+        </div>
+        <div class="header-right">
+          <button type="button" class="btn btn--primary btn--sm" id="add-lead-btn">+ Add Lead</button>
+          <button type="button" class="btn btn--dark-ghost btn--sm" id="change-pw-btn" hidden>Password</button>
+          <button type="button" class="btn btn--dark-ghost btn--sm" id="export-csv-btn">Export CSV</button>
+          <a href="index.html" class="btn btn--dark-ghost btn--sm">View Website</a>
+          <button type="button" class="btn btn--dark-ghost btn--sm" id="signout-btn" hidden>Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div class="notice-bar" id="local-notice" hidden>
+        <span>
+          <strong>Local Preview (file://):</strong> Start the Turso server with <code>node server.js</code> (after adding <code>TURSO_AUTH_TOKEN</code> in <code>.env</code>) or deploy to Vercel to save leads inside <code>world-db-world-wide-services</code>.
+        </span>
+        <button type="button" class="btn btn--outline btn--sm" id="clear-samples-btn">Remove Sample Rows</button>
+      </div>
+
+      <!-- KPI Summary -->
+      <section class="kpi-grid" aria-label="Request summary metrics">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Requests</div>
+          <div class="kpi-value" id="kpi-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">New / Pending</div>
+          <div class="kpi-value kpi-value--new" id="kpi-new">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Scheduled</div>
+          <div class="kpi-value kpi-value--scheduled" id="kpi-scheduled">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Completed</div>
+          <div class="kpi-value kpi-value--done" id="kpi-completed">0</div>
+        </div>
+      </section>
+
+      <!-- Table Panel -->
+      <section class="panel" aria-label="Customer form submissions">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="search" id="search-input" class="input search-input" placeholder="Search name, phone, ticket, area, issue..." aria-label="Search customer leads" />
+            <select id="appliance-filter" class="select" aria-label="Filter by appliance">
+              <option value="all">All Appliances</option>
+              <option value="Washing Machine">Washing Machine</option>
+              <option value="Refrigerator">Refrigerator</option>
+              <option value="AC">Air Conditioner</option>
+              <option value="Microwave">Microwave Oven</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <span id="row-count" style="font-size:0.81rem;color:var(--ink-subtle);margin-right:0.35rem;"></span>
+            <button type="button" class="btn btn--outline btn--sm" id="refresh-btn">Refresh</button>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="status-pills" role="group" aria-label="Filter by status">
+          <button type="button" class="pill" aria-pressed="true" data-status="all">All</button>
+          <button type="button" class="pill" aria-pressed="false" data-status="New">New</button>
+          <button type="button" class="pill" aria-pressed="false" data-status="Contacted">Contacted</button>
+          <button type="button" class="pill" aria-pressed="false" data-status="Scheduled">Scheduled</button>
+          <button type="button" class="pill" aria-pressed="false" data-status="Completed">Completed</button>
+          <button type="button" class="pill" aria-pressed="false" data-status="Cancelled">Cancelled</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th>Ticket / Received</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Appliance &amp; Issue</th>
+                <th>Locality &amp; Slot</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="empty-state" hidden>
+          <strong>No matching requests yet</strong>
+          <span>Submit the booking form on <code>index.html</code> or click <strong>+ Add Lead</strong> above.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Notes / Details Modal -->
+  <div class="modal-backdrop" id="note-modal" hidden>
+    <form class="modal-card" id="note-form">
+      <div class="modal-head">
+        <h2 id="note-modal-title">Lead Notes</h2>
+        <button type="button" class="btn btn--outline btn--sm" id="note-close-btn">×</button>
+      </div>
+      <div id="note-meta" style="font-size:0.83rem;color:var(--ink-muted);"></div>
+      <div class="field">
+        <label for="note-textarea">Internal Technician / Follow-Up Notes</label>
+        <textarea id="note-textarea" class="textarea" rows="4" style="width:100%;" placeholder="Assigned tech, quoted amount, parts needed..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.55rem;">
+        <button type="button" class="btn btn--outline" id="note-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save Notes</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Add Manual Walk-in / Phone Lead Modal -->
+  <div class="modal-backdrop" id="add-modal" hidden>
+    <form class="modal-card" id="add-form">
+      <div class="modal-head">
+        <h2>Add Manual Lead</h2>
+        <button type="button" class="btn btn--outline btn--sm" id="add-close-btn">×</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="m-name">Customer Name</label><input id="m-name" class="input" style="width:100%;" required /></div>
+        <div class="field"><label for="m-phone">Phone</label><input id="m-phone" class="input tabular" style="width:100%;" required /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="m-appliance">Appliance</label><input id="m-appliance" class="input" style="width:100%;" placeholder="Washing Machine" required /></div>
+        <div class="field"><label for="m-locality">Locality</label><input id="m-locality" class="input" style="width:100%;" placeholder="HSR Layout" required /></div>
+      </div>
+      <div class="field"><label for="m-issue">Issue / Error Code</label><input id="m-issue" class="input" style="width:100%;" /></div>
+      <div class="field"><label for="m-slot">Preferred Slot</label><input id="m-slot" class="input" style="width:100%;" value="Same Day — Next Available" /></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.55rem;">
+        <button type="button" class="btn btn--outline" id="add-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save Lead</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Change Password Modal (Logged-in Admin) -->
+  <div class="modal-backdrop" id="pw-modal" hidden>
+    <form class="modal-card" id="pw-form">
+      <div class="modal-head">
+        <h2>Change Admin Password</h2>
+        <button type="button" class="btn btn--outline btn--sm" id="pw-close-btn">×</button>
+      </div>
+      <div style="font-size:0.82rem;color:var(--ink-muted);">Account: <strong>worldwideservices0011@gmail.com</strong>. Updating invalidates all other active sessions.</div>
+      <div class="auth-error" id="pw-error" hidden></div>
+      <div class="field"><label for="pw-current">Current Password</label><input id="pw-current" class="input" type="password" style="width:100%;" required autocomplete="current-password" /></div>
+      <div class="field"><label for="pw-new">New Password (min 6 chars)</label><input id="pw-new" class="input" type="password" style="width:100%;" minlength="6" required autocomplete="new-password" /></div>
+      <div class="field"><label for="pw-confirm">Confirm New Password</label><input id="pw-confirm" class="input" type="password" style="width:100%;" minlength="6" required autocomplete="new-password" /></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.55rem;">
+        <button type="button" class="btn btn--outline" id="pw-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="pw-save-btn">Update Password</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="assets/js/db-config.js" defer></script>
+  <script src="assets/js/db.js" defer></script>
+  <script src="assets/js/admin.js" defer></script>
+</body>
+</html>

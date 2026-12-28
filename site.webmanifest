@@ -1,0 +1,16 @@
+{
+  "name": "Worldwide Services — Home Appliance Repair",
+  "short_name": "Worldwide Services",
+  "description": "Same-day doorstep repair for washing machines, refrigerators, air conditioners, and microwave ovens across Bengaluru.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101417",
+  "theme_color": "#101417",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
