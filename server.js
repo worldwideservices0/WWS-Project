@@ -180,22 +180,24 @@ if (process.argv.includes("--reset-password")) {
       console.warn("WARNING: TURSO_AUTH_TOKEN is not set yet. Copy .env.example to .env and add your Turso token.");
     }
 
-    /* Optional keep-alive ping (every 13 min) for Render Free tier.
-       Uses KEEP_ALIVE_URL if set, or Render's built-in RENDER_EXTERNAL_URL. */
+    /* Keep-alive ping driven by .env / environment variables.
+       Defaults to every 10 minutes; uses KEEP_ALIVE_URL or Render's RENDER_EXTERNAL_URL. */
     const keepAliveBase = String(process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || "").trim().replace(/\/+$/, "");
+    const intervalMins = Math.max(1, Number(process.env.KEEP_ALIVE_INTERVAL_MINUTES || 10) || 10);
     if (keepAliveBase && process.env.DISABLE_KEEP_ALIVE !== "true") {
-      const pingUrl = `${keepAliveBase}/api/ping`;
-      const intervalMs = 13 * 60 * 1000;
-      const timer = setInterval(async () => {
+      const pingUrl = keepAliveBase.endsWith("/api/ping") ? keepAliveBase : `${keepAliveBase}/api/ping`;
+      const intervalMs = intervalMins * 60 * 1000;
+      const runPing = async () => {
         try {
           const r = await fetch(pingUrl, { signal: AbortSignal.timeout(10000) });
           console.log(`[KEEP-ALIVE] ${pingUrl} -> ${r.status}`);
         } catch (err) {
           console.warn(`[KEEP-ALIVE] failed: ${err.message}`);
         }
-      }, intervalMs);
+      };
+      const timer = setInterval(runPing, intervalMs);
       if (typeof timer.unref === "function") timer.unref();
-      console.log(`Keep-alive ping active every 13m -> ${pingUrl}`);
+      console.log(`Keep-alive ping active every ${intervalMins}m -> ${pingUrl}`);
     }
   });
 }
