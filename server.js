@@ -99,6 +99,11 @@ const MIME = {
 };
 
 function serveStatic(req, res, pathname) {
+  if (pathname === "/favicon.ico") {
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
   let target = pathname === "/" ? "/index.html" : pathname;
   if (!PUBLIC_FILES.has(target) && !target.startsWith("/assets/")) {
     res.statusCode = 404;
@@ -121,7 +126,7 @@ function serveStatic(req, res, pathname) {
   res.setHeader("Content-Type", MIME[ext] || "application/octet-stream");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.turso.io https://api.resend.com;");
+  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://*.turso.io https://api.resend.com;");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   if (target === "/admin.html") {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
