@@ -66,12 +66,15 @@
     const pills = [...jumpBar.querySelectorAll(".service-jump[href^='#']")];
     const isMobile = () => window.innerWidth <= 720;
 
-    const activateMobile = (targetId, scrollIntoView = false) => {
+    const activateMobile = (targetId, scrollIntoView = false, centerPill = false) => {
       pills.forEach((b) => {
         const active = b.getAttribute("href") === `#${targetId}`;
         b.classList.toggle("is-current", active);
-        if (active && isMobile()) {
-          b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        if (active && centerPill && isMobile()) {
+          const jbRect = jumpBar.getBoundingClientRect();
+          const bRect = b.getBoundingClientRect();
+          const targetLeft = jumpBar.scrollLeft + (bRect.left - jbRect.left) - (jbRect.width - bRect.width) / 2;
+          jumpBar.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
         }
       });
       plates.forEach((p) => {
@@ -88,8 +91,8 @@
       sweepReveals();
     };
 
-    // Default first appliance active on mobile
-    activateMobile(plates[0].id, false);
+    // Default first appliance active on mobile (never scroll window on initial load)
+    activateMobile(plates[0].id, false, false);
 
     jumpBar.addEventListener("click", (e) => {
       const link = e.target.closest(".service-jump[href^='#']");
@@ -97,7 +100,7 @@
       const targetId = link.getAttribute("href").slice(1);
       if (isMobile()) {
         e.preventDefault();
-        activateMobile(targetId, false);
+        activateMobile(targetId, false, true);
       }
     });
 
@@ -107,7 +110,7 @@
       if (!a || a.closest(".service-jumps")) return;
       if (isMobile()) {
         e.preventDefault();
-        activateMobile(a.getAttribute("href").slice(1), true);
+        activateMobile(a.getAttribute("href").slice(1), true, true);
       }
     });
   }
@@ -818,9 +821,8 @@
       { rootMargin: "0px 0px 90px 0px", threshold: 0 }
     );
     revealNodes.forEach((el) => io.observe(el));
-    if (window.innerWidth <= 720) return;
     sweepReveals();
-    window.addEventListener("load", () => { if (window.innerWidth > 720) sweepReveals(); }, { once: true });
+    window.addEventListener("load", sweepReveals, { once: true });
     window.addEventListener("hashchange", () => setTimeout(sweepReveals, 80));
   }
 
