@@ -435,7 +435,7 @@
       </div>
     </section>
 
-    <!-- Compact Tabbed Core Services (All 5 in DOM for SEO, 1 shown at a time) -->
+    <!-- Compact Scroll Showcase: All 5 Core Appliances (Zero hidden tabs!) -->
     <section class="services-section" id="services">
       <div class="container">
         <div class="section-head" style="margin-bottom:1.1rem;">
@@ -445,41 +445,32 @@
                   every major home appliance.</span></span></h2>
           </div>
           <p class="section-lead" data-reveal style="--d:90ms">
-            Select your appliance below—trained technicians arrive with protective drop cloths and calibrated tools.
-            Repair price depends on what needs to be repaired.
+            Scroll through all five specialties below—trained technicians arrive with protective drop cloths and
+            calibrated tools. Repair price depends on what needs to be repaired.
           </p>
         </div>
 
-        <div class="service-tabs" role="tablist" aria-label="Choose home appliance service" id="service-tabs">
-          <button type="button" class="service-tab" role="tab" aria-selected="true" data-service-tab="washer">
-            <span class="stab-num">01</span>Washing Machine
-          </button>
-          <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="fridge">
-            <span class="stab-num">02</span>Refrigerator
-          </button>
-          <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="ac">
-            <span class="stab-num">03</span>Air Conditioner
-          </button>
-          <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="microwave">
-            <span class="stab-num">04</span>Microwave Oven
-          </button>
-          <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="tv">
-            <span class="stab-num">05</span>TV (LED / Smart)
-          </button>
-        </div>
+        <nav class="service-jumps" aria-label="Jump to appliance service">
+          <a href="#service-washer" class="service-jump"><span class="stab-num">01</span>Washing Machine</a>
+          <a href="#service-fridge" class="service-jump"><span class="stab-num">02</span>Refrigerator</a>
+          <a href="#service-ac" class="service-jump"><span class="stab-num">03</span>Air Conditioner</a>
+          <a href="#service-microwave" class="service-jump"><span class="stab-num">04</span>Microwave Oven</a>
+          <a href="#service-tv" class="service-jump"><span class="stab-num">05</span>TV (LED / Smart)</a>
+        </nav>
 
-        <div class="service-panels">
+        <div class="service-stack">
           <!-- 01 Washing Machine -->
-          <article class="service-plate is-active" data-service-panel="washer" role="tabpanel">
-            <div class="service-media is-in">
+          <article class="service-plate" id="service-washer" data-scroll-plate>
+            <div class="service-media">
               <div class="service-media-reveal">
                 <img src="assets/images/washing-machine.jpg"
                   alt="Technician diagnosing a front-load washing machine in Bengaluru using a digital multimeter"
-                  width="960" height="720" loading="lazy" decoding="async" />
+                  width="960" height="720" loading="lazy" decoding="async" data-parallax-media />
               </div>
               <span class="service-index">01 / 05</span>
             </div>
-            <div class="service-copy">
+            <div class="service-copy" data-reveal>
+              <div class="service-ghost-num" data-drift aria-hidden="true">01</div>
               <h3>Washing Machine Repair</h3>
               <div class="service-sub">Front-Load · Top-Load · Semi &amp; Fully Automatic</div>
               <p class="service-desc">
@@ -501,16 +492,17 @@
           </article>
 
           <!-- 02 Refrigerator -->
-          <article class="service-plate" data-service-panel="fridge" role="tabpanel">
-            <div class="service-media is-in">
+          <article class="service-plate service-plate--flip" id="service-fridge" data-scroll-plate>
+            <div class="service-media">
               <div class="service-media-reveal">
                 <img src="assets/images/refrigerator.jpg"
                   alt="Technician diagnosing a double-door refrigerator cooling system with a digital multimeter"
-                  width="960" height="720" loading="lazy" decoding="async" />
+                  width="960" height="720" loading="lazy" decoding="async" data-parallax-media />
               </div>
               <span class="service-index">02 / 05</span>
             </div>
-            <div class="service-copy">
+            <div class="service-copy" data-reveal>
+              <div class="service-ghost-num" data-drift aria-hidden="true">02</div>
               <h3>Refrigerator Service &amp; Gas Charging</h3>
               <div class="service-sub">Single · Double · Triple · Side-by-Side</div>
               <p class="service-desc">
@@ -532,16 +524,17 @@
           </article>
 
           <!-- 03 Air Conditioner -->
-          <article class="service-plate" data-service-panel="ac" role="tabpanel">
-            <div class="service-media is-in">
+          <article class="service-plate" id="service-ac" data-scroll-plate>
+            <div class="service-media">
               <div class="service-media-reveal">
                 <img src="assets/images/ac-service.jpg"
                   alt="Technician performing a foam-jet deep wash on a split air conditioner with a protective drain jacket"
-                  width="960" height="720" loading="lazy" decoding="async" />
+                  width="960" height="720" loading="lazy" decoding="async" data-parallax-media />
               </div>
               <span class="service-index">03 / 05</span>
             </div>
-            <div class="service-copy">
+            <div class="service-copy" data-reveal>
+              <div class="service-ghost-num" data-drift aria-hidden="true">03</div>
               <h3>Air Conditioner Service &amp; Repair</h3>
               <div class="service-sub">Split Inverter · Non-Inverter · Window AC</div>
               <p class="service-desc">
@@ -563,16 +556,17 @@
           </article>
 
           <!-- 04 Microwave Oven -->
-          <article class="service-plate" data-service-panel="microwave" role="tabpanel">
-            <div class="service-media is-in">
+          <article class="service-plate service-plate--flip" id="service-microwave" data-scroll-plate>
+            <div class="service-media">
               <div class="service-media-reveal">
                 <img src="assets/images/microwave.jpg"
                   alt="Technician repairing a countertop convection microwave oven on a kitchen counter"
-                  width="960" height="720" loading="lazy" decoding="async" />
+                  width="960" height="720" loading="lazy" decoding="async" data-parallax-media />
               </div>
               <span class="service-index">04 / 05</span>
             </div>
-            <div class="service-copy">
+            <div class="service-copy" data-reveal>
+              <div class="service-ghost-num" data-drift aria-hidden="true">04</div>
               <h3>Microwave Oven Repair</h3>
               <div class="service-sub">Solo · Grill · Convection Models</div>
               <p class="service-desc">
@@ -594,16 +588,17 @@
           </article>
 
           <!-- 05 TV -->
-          <article class="service-plate" data-service-panel="tv" role="tabpanel" id="service-tv">
-            <div class="service-media is-in">
+          <article class="service-plate" id="service-tv" data-scroll-plate>
+            <div class="service-media">
               <div class="service-media-reveal">
                 <img src="assets/images/tv-repair.jpg"
                   alt="Technician repairing a flat-screen LED Smart TV motherboard and backlight on a drop cloth"
-                  width="960" height="720" loading="lazy" decoding="async" />
+                  width="960" height="720" loading="lazy" decoding="async" data-parallax-media />
               </div>
               <span class="service-index">05 / 05</span>
             </div>
-            <div class="service-copy">
+            <div class="service-copy" data-reveal>
+              <div class="service-ghost-num" data-drift aria-hidden="true">05</div>
               <h3>TV Repair (LED / LCD / Smart TV)</h3>
               <div class="service-sub">4K Smart TV · LED · QLED · Android &amp; Google TV</div>
               <p class="service-desc">
@@ -1007,11 +1002,11 @@
         <div class="footer-col">
           <h4>Services</h4>
           <ul>
-            <li><a href="#services" data-jump-service="washer">Washing Machine Repair</a></li>
-            <li><a href="#services" data-jump-service="fridge">Refrigerator Service</a></li>
-            <li><a href="#services" data-jump-service="ac">Air Conditioner Care</a></li>
-            <li><a href="#services" data-jump-service="microwave">Microwave Oven Repair</a></li>
-            <li><a href="#services" data-jump-service="tv">TV Repair (LED / Smart)</a></li>
+            <li><a href="#service-washer">Washing Machine Repair</a></li>
+            <li><a href="#service-fridge">Refrigerator Service</a></li>
+            <li><a href="#service-ac">Air Conditioner Care</a></li>
+            <li><a href="#service-microwave">Microwave Oven Repair</a></li>
+            <li><a href="#service-tv">TV Repair (LED / Smart)</a></li>
           </ul>
         </div>
         <div class="footer-col">

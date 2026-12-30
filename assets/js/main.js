@@ -808,7 +808,14 @@
     const hero = document.getElementById("hero");
     const ribbon = document.getElementById("brand-ribbon-track");
     const parallaxImgs = document.querySelectorAll("[data-parallax-media]");
+    const scrollPlates = [...document.querySelectorAll("[data-scroll-plate]")];
     const driftEls = document.querySelectorAll("[data-drift]");
+    const jumpLinks = [...document.querySelectorAll(".service-jump[href^='#']")];
+    const jumpTargets = jumpLinks
+      .map((a) => ({ a, el: document.querySelector(a.getAttribute("href")) }))
+      .filter((x) => x.el);
+    const blueprintStage = document.getElementById("blueprint-stage");
+    let blueprintDrawnOnce = false;
     const processSection = document.getElementById("process");
     const processSteps = [...document.querySelectorAll(".process-step")];
     const dialFill = document.getElementById("dial-fill");
@@ -866,21 +873,52 @@
         }
       }
 
-      // Service photo parallax
+      // Service photo parallax (wider glide range for tactile depth!)
       parallaxImgs.forEach((img) => {
         const rect = img.parentElement.getBoundingClientRect();
-        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        if (rect.bottom < -160 || rect.top > vh + 160) return;
         const p = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-        img.style.setProperty("--parallax-y", `${(-p * 32).toFixed(1)}px`);
+        img.style.setProperty("--parallax-y", `${(-p * 56).toFixed(1)}px`);
       });
 
-      // Ghost numeral horizontal drift
+      // Continuous scroll-linked depth, scale, and top progress bar on all 5 service cards
+      scrollPlates.forEach((plate) => {
+        const r = plate.getBoundingClientRect();
+        const prog = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.72 + r.height * 0.55)));
+        plate.style.setProperty("--plate-p", prog.toFixed(3));
+        const distFromCenter = (r.top + r.height * 0.5 - vh * 0.5) / vh;
+        const absD = Math.min(1, Math.abs(distFromCenter));
+        const scale = 1 - absD * 0.028;
+        const shiftY = Math.max(-18, Math.min(18, distFromCenter * 24));
+        plate.style.setProperty("--plate-scale", scale.toFixed(4));
+        plate.style.setProperty("--plate-y", `${shiftY.toFixed(1)}px`);
+      });
+
+      // Active service jump pill highlight
+      let activeJump = null;
+      for (const j of jumpTargets) {
+        const jr = j.el.getBoundingClientRect();
+        if (jr.top <= vh * 0.45 && jr.bottom >= vh * 0.15) activeJump = j;
+      }
+      jumpTargets.forEach((j) => j.a.classList.toggle("is-current", j === activeJump));
+
+      // Ghost numeral horizontal scroll drift (dramatic & crisp!)
       driftEls.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.bottom < -80 || rect.top > vh + 80) return;
+        if (rect.bottom < -100 || rect.top > vh + 100) return;
         const p = (rect.top - vh * 0.5) / vh;
-        el.style.setProperty("--drift-x", `${(p * 24).toFixed(1)}px`);
+        el.style.setProperty("--drift-x", `${(p * 48).toFixed(1)}px`);
       });
+
+      // Re-draw SVG diagnostic blueprint linework right as user scrolls onto it
+      if (blueprintStage && !blueprintDrawnOnce) {
+        const br = blueprintStage.getBoundingClientRect();
+        if (br.top <= vh * 0.85) {
+          blueprintDrawnOnce = true;
+          blueprintStage.classList.remove("is-drawn");
+          requestAnimationFrame(() => requestAnimationFrame(() => blueprintStage.classList.add("is-drawn")));
+        }
+      }
 
       // Sticky Process Storyteller Dial
       if (processSection && processSteps.length && window.innerWidth > 1024) {
