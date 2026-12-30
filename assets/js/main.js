@@ -818,6 +818,7 @@
       { rootMargin: "0px 0px 90px 0px", threshold: 0 }
     );
     revealNodes.forEach((el) => io.observe(el));
+    if (window.innerWidth <= 720) return;
     sweepReveals();
     window.addEventListener("load", () => { if (window.innerWidth > 720) sweepReveals(); }, { once: true });
     window.addEventListener("hashchange", () => setTimeout(sweepReveals, 80));
