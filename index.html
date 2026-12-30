@@ -222,23 +222,29 @@
 <body>
   <a href="#main" class="skip-link">Skip to main content</a>
 
-  <!-- 3-Act Architectural Intro Curtain (Pure GPU CSS + ~1.4s total) -->
+  <!-- 3-Act Architectural Intro Curtain (Pure GPU CSS + ~1.7s total) -->
   <div class="intro-curtain" id="intro-curtain" aria-hidden="true">
     <div class="intro-blade intro-blade--top"></div>
     <div class="intro-blade intro-blade--bottom"></div>
+    <div class="intro-seam"></div>
     <div class="intro-crosshair intro-crosshair--h"></div>
     <div class="intro-crosshair intro-crosshair--v"></div>
     <div class="intro-stage">
-      <svg class="intro-emblem" viewBox="0 0 64 64" fill="none">
-        <rect x="6" y="6" width="52" height="52" rx="12" stroke="#f0ece4" stroke-width="1.8" class="emblem-frame" />
-        <path d="M16 22.5L23.5 42L32 25.5L40.5 42L48 22.5" stroke="#f0ece4" stroke-width="3.2" stroke-linecap="round"
-          stroke-linejoin="round" class="emblem-w" />
-        <circle cx="49" cy="14.5" r="3.4" fill="#d95829" class="emblem-dot" />
-      </svg>
+      <div class="intro-emblem-wrap">
+        <span class="intro-ring intro-ring--outer"></span>
+        <span class="intro-ring intro-ring--inner"></span>
+        <svg class="intro-emblem" viewBox="0 0 64 64" fill="none">
+          <rect x="6" y="6" width="52" height="52" rx="12" stroke="#f0ece4" stroke-width="1.8" class="emblem-frame" />
+          <path d="M16 22.5L23.5 42L32 25.5L40.5 42L48 22.5" stroke="#f0ece4" stroke-width="3.2" stroke-linecap="round"
+            stroke-linejoin="round" class="emblem-w" />
+          <circle cx="49" cy="14.5" r="3.4" fill="#d95829" class="emblem-dot" />
+        </svg>
+      </div>
       <div class="intro-wordmark">
         <span class="intro-wordmark-inner">Worldwide Services</span>
       </div>
-      <div class="intro-subline">Bengaluru · Appliance Repair</div>
+      <div class="intro-accent-rule"></div>
+      <div class="intro-subline">Bengaluru · Fixed-Quote Appliance Repair</div>
       <div class="intro-meter">
         <div class="intro-meter-track"><span class="intro-meter-fill"></span></div>
         <span class="intro-meter-pct tabular" id="intro-pct">00</span>
