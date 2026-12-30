@@ -819,7 +819,7 @@
     );
     revealNodes.forEach((el) => io.observe(el));
     sweepReveals();
-    window.addEventListener("load", sweepReveals, { once: true });
+    window.addEventListener("load", () => { if (window.innerWidth > 720) sweepReveals(); }, { once: true });
     window.addEventListener("hashchange", () => setTimeout(sweepReveals, 80));
   }
 
