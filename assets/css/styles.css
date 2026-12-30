@@ -1355,6 +1355,10 @@ html.js-anim .service-plate .service-media.is-in .service-media-reveal {
    -------------------------------------------------------------------------- */
 .coverage-section { padding: clamp(2.4rem, 4.2vw, 3.6rem) 0; background: var(--bg-tinted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .coverage-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+.priority-hubs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.42rem; margin-bottom: 0.95rem; }
+.priority-hubs-label { font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-right: 0.2rem; }
+.priority-hub-chip { padding: 0.36rem 0.78rem; border-radius: 999px; border: 1px solid rgba(217, 88, 41, 0.4); background: rgba(217, 88, 41, 0.08); color: var(--ink); font-family: var(--font-display); font-size: 0.8rem; font-weight: 600; transition: background-color 160ms ease, color 160ms ease; }
+.priority-hub-chip:hover { background: var(--accent); color: #fff; }
 .coverage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; width: 100%; }
 .coverage-actions .coverage-search { flex: 1 1 240px; max-width: 380px; }
 .nearest-btn {
