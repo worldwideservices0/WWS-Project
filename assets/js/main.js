@@ -877,12 +877,12 @@
 
       if (prefersReduced) return;
 
-      // Hero parallax
-      if (hero && sy < hero.offsetHeight * 1.35) {
+      // Hero background parallax only (desktop >1024px; never fade hero text so mobile scroll-up is always crisp!)
+      if (hero && window.innerWidth > 1024 && sy < hero.offsetHeight * 1.35) {
         const hp = Math.min(1, Math.max(0, sy / Math.max(1, hero.offsetHeight)));
-        hero.style.setProperty("--hero-y", `${(hp * 54).toFixed(1)}px`);
-        hero.style.setProperty("--hero-copy-y", `${(hp * -34).toFixed(1)}px`);
-        hero.style.setProperty("--hero-copy-o", `${(1 - hp * 0.9).toFixed(3)}`);
+        hero.style.setProperty("--hero-y", `${(hp * 42).toFixed(1)}px`);
+      } else if (hero) {
+        hero.style.setProperty("--hero-y", "0px");
       }
 
       // Brand ribbon glide
