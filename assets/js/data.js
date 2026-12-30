@@ -19,9 +19,9 @@ window.WWS_DATA = {
     address: "Bengaluru, Karnataka, India", // TODO: Add exact street address & PIN for Local SEO
     hours: "Mon – Sun · Open 24 Hours (Emergency Visits Available)",
     inspectionFee: 299,
-    warrantyMonths: 9,
+    warrantyMonths: 6,
     yearsExperience: 12,
-    appliancesRepaired: 15000,
+    appliancesRepaired: 150000,
     localitiesCount: 137
   },
 
@@ -55,7 +55,7 @@ window.WWS_DATA = {
     {
       factor: "Warranty Coverage",
       typical: "30 days on service only (parts excluded)",
-      wws: "9-month written warranty on both parts & workmanship"
+      wws: "6-month written warranty on both parts & workmanship"
     },
     {
       factor: "Payment Timing",
@@ -88,9 +88,9 @@ window.WWS_DATA = {
     },
     {
       index: "04",
-      tag: "9-MONTH SHIELD",
-      title: "Repaired clean, tested live, backed for 9 months",
-      body: "Your appliance completes a full verification cycle before we leave. Pay only after completion via UPI, card, or cash—and every repair plus fitted part carries a 9-month warranty.",
+      tag: "6-MONTH SHIELD",
+      title: "Repaired clean, tested live, backed for 6 months",
+      body: "Your appliance completes a full verification cycle before we leave. Pay only after completion via UPI, card, or cash—and every repair plus fitted part carries a 6-month warranty.",
       meta: "Digital invoice · GPay / PhonePe / Paytm / Card / Cash"
     }
   ],
@@ -232,12 +232,83 @@ window.WWS_DATA = {
   },
 
   localities: {
-    South: ["Koramangala", "HSR Layout", "Electronic City", "JP Nagar", "Jayanagar", "Banashankari", "BTM Layout", "Bommanahalli", "Hongasandra", "Garvebhavipalya", "Begur", "Arekere", "Hulimavu", "Bannerghatta Road", "Kudlu Gate", "Singasandra", "Gottigere", "Uttarahalli"],
-    Central: ["Indiranagar", "MG Road", "Ulsoor", "Domlur", "Richmond Town", "Shivajinagar", "Shantinagar", "Lavelle Road", "Basavanagudi", "Wilson Garden", "Sadashivanagar", "Frazer Town"],
-    East: ["Whitefield", "Marathahalli", "Bellandur", "Sarjapur Road", "KR Puram", "Mahadevapura", "CV Raman Nagar", "Brookefield", "Varthur", "Kadugodi", "Hoodi", "Kaggadasapura", "Old Airport Road", "Panathur"],
-    North: ["HBR Layout", "Yelahanka", "Hebbal", "RT Nagar", "Manyata Tech Park", "Sahakar Nagar", "Thanisandra", "Hennur", "Kalyan Nagar", "Banaswadi", "HRBR Layout", "Vidyaranyapura", "Jakkur", "Sanjaynagar"],
-    West: ["Malleshwaram", "Rajajinagar", "Vijayanagar", "Basaveshwar Nagar", "Nagarbhavi", "Kengeri", "Yeshwanthpur", "Peenya", "RR Nagar", "Jalahalli", "Magadi Road", "Chandra Layout"]
+    South: [
+      "Koramangala", "HSR Layout", "Electronic City", "Electronic City Phase 1", "Electronic City Phase 2",
+      "BTM Layout", "JP Nagar", "Jayanagar", "Banashankari", "Bommanahalli",
+      "Madiwala", "Ejipura", "Adugodi", "Silk Board", "Kudlu Gate",
+      "Kudlu", "Singasandra", "Hongasandra", "Garvebhavipalya", "Begur",
+      "Begur Road", "Akshayanagar", "Arekere", "Hulimavu", "Bannerghatta Road",
+      "Gottigere", "Bilekahalli", "Bommasandra", "Chandapura", "Anekal",
+      "Harlur", "Kasavanahalli", "Parappana Agrahara", "Hosa Road", "Konanakunte",
+      "Uttarahalli", "Padmanabhanagar", "Kumaraswamy Layout", "ISRO Layout", "Kanakapura Road",
+      "Kothnur", "Anjanapura", "Tavarekere", "Suddagunte Palya", "Jigani"
+    ],
+    East: [
+      "Whitefield", "Marathahalli", "Bellandur", "Sarjapur Road", "Varthur",
+      "KR Puram", "Mahadevapura", "CV Raman Nagar", "Brookefield", "Kadugodi",
+      "Hoodi", "ITPL", "Kundalahalli", "Munnekollal", "AECS Layout",
+      "Panathur", "Kaggadasapura", "Old Airport Road", "HAL", "Murugeshpalya",
+      "Yemalur", "Doddanekundi", "Thubarahalli", "Spice Garden", "Chinnappanahalli",
+      "Nagondanahalli", "Channasandra", "Hope Farm", "Gunjur", "Carmelaram",
+      "Kaikondrahalli", "Iblur", "Agara", "Dommasandra", "Ramamurthy Nagar",
+      "Vignan Nagar", "GM Palya", "Pai Layout", "Benniganahalli", "Budigere Cross"
+    ],
+    North: [
+      "HBR Layout", "Hebbal", "Yelahanka", "Yelahanka New Town", "Manyata Tech Park",
+      "Kalyan Nagar", "HRBR Layout", "Banaswadi", "Hennur", "Thanisandra",
+      "RT Nagar", "Sahakar Nagar", "Nagawara", "Kammanahalli", "Horamavu",
+      "Kothanur", "Jakkur", "Sanjaynagar", "Vidyaranyapura", "Kasturi Nagar",
+      "Lingarajapuram", "Cooke Town", "Cox Town", "Kacharakanahalli", "Gedalahalli",
+      "Kogilu", "Bagalur", "Devanahalli", "Chikkajala", "Ganganagar",
+      "Sultanpalya", "Matadahalli", "MS Palya", "Doddaballapur Road", "Amruthahalli"
+    ],
+    West: [
+      "Malleshwaram", "Rajajinagar", "Vijayanagar", "Basaveshwar Nagar", "Nagarbhavi",
+      "Kengeri", "Yeshwanthpur", "Peenya", "RR Nagar", "Rajarajeshwari Nagar",
+      "Jalahalli", "Magadi Road", "Chandra Layout", "Mahalakshmi Layout", "Nandini Layout",
+      "Mathikere", "Seshadripuram", "Sadashivanagar", "Chamarajpet", "Attiguppe",
+      "Kengeri Satellite Town", "Nayandahalli", "Mysore Road", "Kamakshipalya", "Sunkadakatte",
+      "Laggere", "Kurubarahalli", "RPC Layout", "Govindaraja Nagar", "Banashankari 3rd Stage"
+    ],
+    Central: [
+      "Indiranagar", "MG Road", "Ulsoor", "Domlur", "Richmond Town",
+      "Shivajinagar", "Shantinagar", "Lavelle Road", "Basavanagudi", "Wilson Garden",
+      "Frazer Town", "Benson Town", "Vasanth Nagar", "Cunningham Road", "Ashok Nagar",
+      "Brigade Road", "Austin Town", "Neelasandra", "Victoria Layout", "Langford Town",
+      "Jeevanbheema Nagar", "Kodihalli", "Tippu Sultan Palace Road", "Majestic", "Cottonpet"
+    ]
   },
+
+  hubCoords: [
+    { name: "Koramangala", zone: "South", lat: 12.9352, lng: 77.6245 },
+    { name: "HSR Layout", zone: "South", lat: 12.9121, lng: 77.6446 },
+    { name: "Electronic City", zone: "South", lat: 12.8456, lng: 77.6603 },
+    { name: "Whitefield", zone: "East", lat: 12.9698, lng: 77.7500 },
+    { name: "HBR Layout", zone: "North", lat: 13.0358, lng: 77.6323 },
+    { name: "BTM Layout", zone: "South", lat: 12.9166, lng: 77.6101 },
+    { name: "Jayanagar", zone: "South", lat: 12.9308, lng: 77.5838 },
+    { name: "JP Nagar", zone: "South", lat: 12.9063, lng: 77.5857 },
+    { name: "Bannerghatta Road", zone: "South", lat: 12.8875, lng: 77.5969 },
+    { name: "Banashankari", zone: "South", lat: 12.9255, lng: 77.5468 },
+    { name: "Marathahalli", zone: "East", lat: 12.9591, lng: 77.6974 },
+    { name: "Bellandur", zone: "East", lat: 12.9259, lng: 77.6762 },
+    { name: "Sarjapur Road", zone: "East", lat: 12.9102, lng: 77.6844 },
+    { name: "KR Puram", zone: "East", lat: 13.0170, lng: 77.6956 },
+    { name: "Mahadevapura", zone: "East", lat: 12.9916, lng: 77.6959 },
+    { name: "Indiranagar", zone: "Central", lat: 12.9784, lng: 77.6408 },
+    { name: "MG Road", zone: "Central", lat: 12.9756, lng: 77.6066 },
+    { name: "Basavanagudi", zone: "Central", lat: 12.9406, lng: 77.5738 },
+    { name: "Hebbal", zone: "North", lat: 13.0358, lng: 77.5970 },
+    { name: "Yelahanka", zone: "North", lat: 13.1007, lng: 77.5963 },
+    { name: "Kalyan Nagar", zone: "North", lat: 13.0221, lng: 77.6403 },
+    { name: "RT Nagar", zone: "North", lat: 13.0206, lng: 77.5979 },
+    { name: "Malleshwaram", zone: "West", lat: 13.0031, lng: 77.5643 },
+    { name: "Rajajinagar", zone: "West", lat: 12.9982, lng: 77.5530 },
+    { name: "Vijayanagar", zone: "West", lat: 12.9719, lng: 77.5301 },
+    { name: "RR Nagar", zone: "West", lat: 12.9212, lng: 77.5179 },
+    { name: "Yeshwanthpur", zone: "West", lat: 13.0285, lng: 77.5409 },
+    { name: "Kengeri", zone: "West", lat: 12.9077, lng: 77.4820 }
+  ],
 
   /* Honest service pillars — replace with real exported Google Business Profile reviews once connected */
   promises: [
@@ -268,8 +339,8 @@ window.WWS_DATA = {
       a: "No. Our price-first rule means you can decline freely. If you decide not to repair, you only pay the ₹299 inspection visit and nothing more."
     },
     {
-      q: "What does the 9-month warranty cover?",
-      a: "Every completed repair comes with a 9-month warranty covering both the workmanship performed and the replacement parts we supply. If the same fault returns inside that window, our team returns and addresses it."
+      q: "What does the 6-month warranty cover?",
+      a: "Every completed repair comes with a 6-month warranty covering both the workmanship performed and the replacement parts we supply. If the same fault returns inside that window, our team returns and addresses it."
     },
     {
       q: "Do you use genuine spare parts?",

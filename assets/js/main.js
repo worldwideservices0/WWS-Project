@@ -47,8 +47,8 @@
     if (!list) return;
     list.innerHTML = DATA.processStages
       .map(
-        (s, idx) => `
-        <article class="process-step${idx === 0 ? " is-active" : ""}" data-stage-index="${idx}">
+        (s, i) => `
+        <article class="process-card" data-reveal style="--d:${i * 70}ms">
           <span class="process-step-tag"><span class="step-num">${esc(s.index)}</span>${esc(s.tag)}</span>
           <h3>${esc(s.title)}</h3>
           <p>${esc(s.body)}</p>
@@ -56,6 +56,39 @@
         </article>`
       )
       .join("");
+  }
+
+  /* 1b. Compact Tabbed Services Showcase */
+  function initServiceTabs() {
+    const tabBar = document.getElementById("service-tabs");
+    if (!tabBar) return;
+    const panels = [...document.querySelectorAll(".service-plate[data-service-panel]")];
+    const activate = (key) => {
+      tabBar.querySelectorAll(".service-tab").forEach((b) => {
+        b.setAttribute("aria-selected", String(b.dataset.serviceTab === key));
+      });
+      panels.forEach((p) => {
+        const active = p.dataset.servicePanel === key;
+        p.classList.toggle("is-active", active);
+        if (active) {
+          p.classList.add("is-in");
+          p.querySelectorAll(".service-media, [data-reveal]").forEach((el) => el.classList.add("is-in"));
+        }
+      });
+      sweepReveals();
+    };
+    tabBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".service-tab");
+      if (!btn) return;
+      activate(btn.dataset.serviceTab);
+    });
+    // Allow footer / external jump links to switch directly to a service tab
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("[data-jump-service]");
+      if (!link) return;
+      activate(link.dataset.jumpService);
+    });
+    activate("washer");
   }
 
   function renderPillars() {
@@ -371,7 +404,7 @@
         rrBadge.className = "verdict-badge verdict-badge--repair";
         rrBadge.textContent = "Repair Recommended";
         rrHeadline.textContent = "Fix it & extend its life";
-        rrReason.textContent = `At ${costPct}% of a new unit (${fmtINR(newCost)}) with a 9-month warranty, repairing saves ${fmtINR(newCost - repairCost)} today.`;
+        rrReason.textContent = `At ${costPct}% of a new unit (${fmtINR(newCost)}) with a 6-month warranty, repairing saves ${fmtINR(newCost - repairCost)} today.`;
         if (rrMeter) rrMeter.style.backgroundColor = "#3fc1b7";
         if (rrCta) {
           rrCta.textContent = "Book ₹299 Diagnosis";
@@ -411,14 +444,32 @@
     updateVerdict();
   }
 
-  /* 4. Coverage Explorer */
+  /* 4. Coverage Explorer (All Bengaluru Areas + Nearest-to-Me) */
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = (v) => (v * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
   function initCoverage() {
     const pills = document.getElementById("zone-pills");
     const search = document.getElementById("locality-search");
     const grid = document.getElementById("locality-grid");
     const count = document.getElementById("locality-count");
+    const nearestBtn = document.getElementById("find-nearest-btn");
+    const nearestStatus = document.getElementById("nearest-status");
     if (!grid) return;
     let activeZone = "All";
+    let nearestHub = null;
+
+    function totalAreas() {
+      return Object.values(DATA.localities).reduce((sum, arr) => sum + arr.length, 0);
+    }
 
     function render() {
       const q = (search?.value || "").trim().toLowerCase();
@@ -432,11 +483,17 @@
           });
         }
       });
-      if (count) count.textContent = `Showing ${items.length} key hubs across 137+ ${DATA.brand.city} localities`;
+      if (count) count.textContent = `Showing ${items.length} of ${totalAreas()} Bengaluru localities across South, East, North, West & Central zones — tap any area to book.`;
       grid.innerHTML = items.length
-        ? items.map((i) => `<button type="button" class="locality-chip" data-book-trigger data-locality="${esc(i.area)}">${esc(i.area)}</button>`).join("")
-        : `<span style="color:var(--ink-muted);font-size:0.9rem;">We likely serve “${esc(q)}” too — book below or message us on WhatsApp to confirm your pin code.</span>`;
+        ? items
+            .map((i) => {
+              const cls = nearestHub && i.area.toLowerCase() === nearestHub.toLowerCase() ? "locality-chip is-nearest" : "locality-chip";
+              return `<button type="button" class="${cls}" data-book-trigger data-locality="${esc(i.area)}">${esc(i.area)}</button>`;
+            })
+            .join("")
+        : `<span style="color:var(--ink-muted);font-size:0.9rem;">We serve nearby “${esc(q)}” across Bengaluru too — tap Book Visit or call ${esc(DATA.brand.phoneDisplay)}.</span>`;
     }
+
     pills?.addEventListener("click", (e) => {
       const btn = e.target.closest(".zone-pill");
       if (!btn) return;
@@ -445,13 +502,82 @@
       render();
     });
     search?.addEventListener("input", render);
+
+    nearestBtn?.addEventListener("click", () => {
+      if (!nearestStatus) return;
+      if (!navigator.geolocation) {
+        nearestStatus.hidden = false;
+        nearestStatus.innerHTML = `<span>Location isn't supported in this browser — search or tap your Bengaluru area below.</span>`;
+        return;
+      }
+      const orig = nearestBtn.textContent;
+      nearestBtn.disabled = true;
+      nearestBtn.textContent = "Finding nearest…";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          nearestBtn.disabled = false;
+          nearestBtn.textContent = orig;
+          const hubs = DATA.hubCoords || [];
+          let best = hubs[0];
+          let bestDist = Infinity;
+          hubs.forEach((h) => {
+            const d = haversineKm(pos.coords.latitude, pos.coords.longitude, h.lat, h.lng);
+            if (d < bestDist) { bestDist = d; best = h; }
+          });
+          if (!best) return;
+          nearestHub = best.name;
+          activeZone = best.zone;
+          pills?.querySelectorAll(".zone-pill").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.zone === activeZone)));
+          if (search) search.value = "";
+          render();
+          const distText = bestDist <= 30 ? ` (~${bestDist.toFixed(1)} km away)` : " (nearest Bengaluru hub)";
+          nearestStatus.hidden = false;
+          nearestStatus.innerHTML = `<span><strong>Nearest to you:</strong> ${esc(best.name)} · ${esc(best.zone)} Bengaluru${esc(distText)} — same-day doorstep repair available.</span><button type="button" class="btn btn--primary btn--sm" data-book-trigger data-locality="${esc(best.name)}">Book in ${esc(best.name)}</button>`;
+        },
+        () => {
+          nearestBtn.disabled = false;
+          nearestBtn.textContent = orig;
+          nearestStatus.hidden = false;
+          nearestStatus.innerHTML = `<span>Location permission skipped — search your area below or call <a href="tel:${esc(DATA.brand.phoneRaw)}" style="text-decoration:underline;font-weight:700;">${esc(DATA.brand.phoneDisplay)}</a>.</span>`;
+        },
+        { enableHighAccuracy: false, timeout: 7000 }
+      );
+    });
+
     render();
   }
 
-  /* 5. Booking Drawer */
+  /* 5. Booking Drawer (Dropdown Appliance, No Slot Field) */
+  function matchApplianceOption(selectEl, raw) {
+    if (!selectEl || !raw) return;
+    const q = String(raw).toLowerCase();
+    const opts = [...selectEl.options];
+    const exact = opts.find((o) => o.value.toLowerCase() === q || o.text.toLowerCase() === q);
+    if (exact) { selectEl.value = exact.value; return; }
+    const rules = [
+      ["wash", "Washing Machine"],
+      ["fridge", "Refrigerator"],
+      ["refrigerator", "Refrigerator"],
+      ["air conditioner", "Air Conditioner (AC)"],
+      ["ac", "Air Conditioner (AC)"],
+      ["microwave", "Microwave Oven"],
+      ["tv", "TV (LED / Smart TV)"],
+      ["amc", "AMC Maintenance Plan"],
+      ["new ", "New Appliance Enquiry"]
+    ];
+    for (const [needle, val] of rules) {
+      if (q.includes(needle)) {
+        const hit = opts.find((o) => o.value === val);
+        if (hit) { selectEl.value = hit.value; return; }
+      }
+    }
+    selectEl.value = "Other Home Appliance";
+  }
+
   function initBookingDrawer() {
     const backdrop = document.getElementById("drawer-backdrop");
     const drawer = document.getElementById("booking-drawer");
+    const drawerBody = drawer?.querySelector(".drawer-body");
     const closeBtn = document.getElementById("drawer-close");
     const form = document.getElementById("booking-form");
     const summary = document.getElementById("booking-summary");
@@ -459,7 +585,8 @@
     if (!drawer || !backdrop || !form) return;
 
     function openDrawer(prefill = {}) {
-      if (prefill.appliance) document.getElementById("book-appliance").value = prefill.appliance;
+      const appSel = document.getElementById("book-appliance");
+      if (prefill.appliance) matchApplianceOption(appSel, prefill.appliance);
       if (prefill.locality) document.getElementById("book-locality").value = prefill.locality;
       if (prefill.issue) document.getElementById("book-issue").value = prefill.issue;
       form.hidden = false;
@@ -468,7 +595,8 @@
       drawer.classList.add("is-open");
       drawer.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
-      setTimeout(() => document.getElementById("book-name")?.focus(), 180);
+      if (drawerBody) drawerBody.scrollTop = 0;
+      setTimeout(() => document.getElementById("book-name")?.focus(), 220);
     }
     function closeDrawer() {
       backdrop.classList.remove("is-open");
@@ -498,7 +626,7 @@
         issue: document.getElementById("book-issue").value.trim(),
         name: document.getElementById("book-name").value.trim(),
         phone: document.getElementById("book-phone").value.trim(),
-        preferred_slot: document.getElementById("book-slot").value,
+        preferred_slot: "Confirm on call",
         honeypot: document.getElementById("book-website")?.value || "",
         source: "drawer-form"
       };
@@ -515,7 +643,6 @@
           `• Appliance: ${payload.appliance}`,
           `• Issue: ${payload.issue || "Inspection requested"}`,
           `• Locality: ${payload.locality}`,
-          `• Preferred Slot: ${payload.preferred_slot}`,
           `• Name: ${payload.name}`,
           `• Phone: ${payload.phone}`
         ].join("\n");
@@ -524,11 +651,12 @@
         if (tidEl) tidEl.textContent = saved.ticket_id;
         const summaryText = document.getElementById("booking-summary-text");
         if (summaryText) {
-          summaryText.innerHTML = `Your details are saved for <strong>${esc(payload.appliance)}</strong> in <strong>${esc(payload.locality)}</strong> (${esc(payload.preferred_slot)}). Our admin desk sees it right away — or call <a href="tel:${esc(DATA.brand.phoneRaw)}" style="text-decoration:underline;font-weight:600;">${esc(DATA.brand.phoneDisplay)}</a>.`;
+          summaryText.innerHTML = `Your details are saved for <strong>${esc(payload.appliance)}</strong> in <strong>${esc(payload.locality)}</strong>. Our team will call right back — or call <a href="tel:${esc(DATA.brand.phoneRaw)}" style="text-decoration:underline;font-weight:600;">${esc(DATA.brand.phoneDisplay)}</a>.`;
         }
         form.reset();
         form.hidden = true;
         if (summary) summary.hidden = false;
+        if (drawerBody) drawerBody.scrollTop = 0;
       } catch (err) {
         if (errBox) {
           errBox.textContent = err.message || "Could not submit right now. Please try again or call us.";
@@ -847,11 +975,11 @@
     renderProcessSteps();
     renderPillars();
     renderFaqs();
+    initServiceTabs();
     initBlueprints();
     initTools();
     initCoverage();
     initBookingDrawer();
-    initInlineBookingForm();
     initMobileNav();
     initObserver();
     initScrollChoreography();
