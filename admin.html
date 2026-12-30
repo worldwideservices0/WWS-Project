@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Admin Leads Dashboard — Worldwide Services</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/css/admin.css" />
 </head>
 <body>
-  <!-- Auth Gate (used in supabase / api mode; skipped in local preview) -->
+  <!-- Auth Gate (used in api mode; skipped in local preview) -->
   <section class="auth-screen" id="auth-screen" hidden>
     <form class="auth-card" id="auth-form">
       <div class="auth-brand">
@@ -26,17 +26,17 @@
       <h1 id="auth-heading">Admin Sign In</h1>
       <p class="auth-sub" id="auth-sub">Single-account access locked exclusively to <strong>worldwideservices0011@gmail.com</strong>.</p>
       <div class="auth-error" id="auth-error" hidden></div>
-      <div id="auth-info" style="padding:0.65rem 0.85rem;border-radius:6px;background:var(--teal-soft);color:var(--teal);font-size:0.84rem;margin-bottom:1rem;" hidden></div>
+      <div class="auth-info" id="auth-info" hidden></div>
 
       <div class="field" style="margin-bottom:0.85rem;">
         <label for="auth-email">Admin Email (Locked)</label>
-        <input id="auth-email" class="input" type="email" style="width:100%;" value="worldwideservices0011@gmail.com" required autocomplete="username" />
+        <input id="auth-email" class="input" type="email" value="worldwideservices0011@gmail.com" required autocomplete="username" />
       </div>
 
       <!-- Optional setup secret (only displayed on first-time setup if SETUP_SECRET is enabled) -->
       <div class="field" id="setup-key-field" style="margin-bottom:0.85rem;" hidden>
         <label for="auth-setup-key">Setup Secret</label>
-        <input id="auth-setup-key" class="input" type="password" style="width:100%;" placeholder="Server SETUP_SECRET" />
+        <input id="auth-setup-key" class="input" type="password" placeholder="Server SETUP_SECRET" />
       </div>
 
       <!-- Reset method fields (code OR recovery key) -->
@@ -50,23 +50,23 @@
         </div>
         <div class="field" id="reset-key-wrap">
           <label for="auth-reset-key">Or Recovery Key (ADMIN_RESET_KEY)</label>
-          <input id="auth-reset-key" class="input" type="password" style="width:100%;" placeholder="Optional server recovery key" />
+          <input id="auth-reset-key" class="input" type="password" placeholder="Optional server recovery key" />
         </div>
       </div>
 
       <div class="field" id="password-field" style="margin-bottom:0.85rem;">
         <label for="auth-password" id="password-label">Password</label>
-        <input id="auth-password" class="input" type="password" style="width:100%;" minlength="6" required autocomplete="current-password" />
+        <input id="auth-password" class="input" type="password" minlength="6" required autocomplete="current-password" />
       </div>
 
       <div class="field" id="confirm-field" style="margin-bottom:1.05rem;" hidden>
         <label for="auth-confirm">Confirm Password</label>
-        <input id="auth-confirm" class="input" type="password" style="width:100%;" minlength="6" autocomplete="new-password" />
+        <input id="auth-confirm" class="input" type="password" minlength="6" autocomplete="new-password" />
       </div>
 
-      <button type="submit" class="btn btn--primary" id="auth-submit-btn" style="width:100%;padding:0.72rem;">Sign In</button>
+      <button type="submit" class="btn btn--primary" id="auth-submit-btn" style="width:100%;padding:0.75rem;">Sign In</button>
 
-      <div style="margin-top:0.95rem;display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;gap:0.75rem;flex-wrap:wrap;">
+      <div class="auth-footer-links">
         <button type="button" id="toggle-reset-btn" style="color:var(--accent);font-weight:600;text-decoration:underline;">Forgot / Recreate Password?</button>
         <a href="index.html" style="color:var(--ink-subtle);text-decoration:underline;">← Back to Website</a>
       </div>
@@ -77,17 +77,21 @@
   <div id="dashboard-shell" hidden>
     <header class="app-header">
       <div class="app-header-inner">
-        <div class="header-brand">
-          <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect x="2.5" y="2.5" width="31" height="31" rx="7" stroke="#f0ece4" stroke-width="1.8" />
-            <path d="M9.5 13L13.5 23.5L18 15L22.5 23.5L26.5 13" stroke="#f0ece4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="27.5" cy="9" r="2.2" fill="#d95829" />
-          </svg>
-          <span>WWS Admin</span>
-          <span class="mode-pill" id="mode-pill">Local Preview</span>
+        <div class="header-top-row">
+          <div class="header-brand">
+            <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="31" height="31" rx="7" stroke="#f0ece4" stroke-width="1.8" />
+              <path d="M9.5 13L13.5 23.5L18 15L22.5 23.5L26.5 13" stroke="#f0ece4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="27.5" cy="9" r="2.2" fill="#d95829" />
+            </svg>
+            <span>WWS Admin</span>
+            <span class="mode-pill" id="mode-pill">Local Preview</span>
+          </div>
+          <button type="button" class="btn btn--primary btn--sm header-add-mobile" id="add-lead-btn-mobile">+ Add Lead</button>
         </div>
+
         <div class="header-right">
-          <button type="button" class="btn btn--primary btn--sm" id="add-lead-btn">+ Add Lead</button>
+          <button type="button" class="btn btn--primary btn--sm header-add-desktop" id="add-lead-btn">+ Add Lead</button>
           <button type="button" class="btn btn--dark-ghost btn--sm" id="change-pw-btn" hidden>Password</button>
           <button type="button" class="btn btn--dark-ghost btn--sm" id="export-csv-btn">Export CSV</button>
           <a href="index.html" class="btn btn--dark-ghost btn--sm">View Website</a>
@@ -99,46 +103,62 @@
     <main class="app-main">
       <div class="notice-bar" id="local-notice" hidden>
         <span>
-          <strong>Local Preview (file://):</strong> Start the Turso server with <code>node server.js</code> (after adding <code>TURSO_AUTH_TOKEN</code> in <code>.env</code>) or deploy to Vercel to save leads inside <code>world-db-world-wide-services</code>.
+          <strong>Local Preview (file://):</strong> Start the Turso server with <code>node server.js</code> (after adding <code>TURSO_AUTH_TOKEN</code> in <code>.env</code>) or deploy to Vercel/Render to save leads inside Turso.
         </span>
         <button type="button" class="btn btn--outline btn--sm" id="clear-samples-btn">Remove Sample Rows</button>
       </div>
 
-      <!-- KPI Summary -->
+      <!-- KPI Summary (4 across desktop, compact 2×2 mobile) -->
       <section class="kpi-grid" aria-label="Request summary metrics">
-        <div class="kpi-card">
-          <div class="kpi-label">Total Requests</div>
+        <button type="button" class="kpi-card" data-kpi-status="all">
+          <div class="kpi-label">Total Leads</div>
           <div class="kpi-value" id="kpi-total">0</div>
-        </div>
-        <div class="kpi-card">
+        </button>
+        <button type="button" class="kpi-card" data-kpi-status="New">
           <div class="kpi-label">New / Pending</div>
           <div class="kpi-value kpi-value--new" id="kpi-new">0</div>
-        </div>
-        <div class="kpi-card">
+        </button>
+        <button type="button" class="kpi-card" data-kpi-status="Scheduled">
           <div class="kpi-label">Scheduled</div>
           <div class="kpi-value kpi-value--scheduled" id="kpi-scheduled">0</div>
-        </div>
-        <div class="kpi-card">
+        </button>
+        <button type="button" class="kpi-card" data-kpi-status="Completed">
           <div class="kpi-label">Completed</div>
           <div class="kpi-value kpi-value--done" id="kpi-completed">0</div>
-        </div>
+        </button>
       </section>
 
-      <!-- Table Panel -->
+      <!-- Table / Mobile Cards Panel -->
       <section class="panel" aria-label="Customer form submissions">
         <div class="toolbar">
-          <div class="toolbar-left">
-            <input type="search" id="search-input" class="input search-input" placeholder="Search name, phone, ticket, area, issue..." aria-label="Search customer leads" />
-            <select id="appliance-filter" class="select" aria-label="Filter by appliance">
-              <option value="all">All Appliances</option>
-              <option value="Washing Machine">Washing Machine</option>
-              <option value="Refrigerator">Refrigerator</option>
-              <option value="AC">Air Conditioner</option>
-              <option value="Microwave">Microwave Oven</option>
-            </select>
+          <div class="toolbar-filters">
+            <input type="search" id="search-input" class="input search-input" placeholder="Search name, phone, ticket, area..." aria-label="Search customer leads" />
+            <div class="filter-dropdowns">
+              <select id="appliance-filter" class="select" aria-label="Filter by appliance">
+                <option value="all">All Appliances</option>
+                <option value="Washing Machine">Washing Machine</option>
+                <option value="Refrigerator">Refrigerator</option>
+                <option value="AC">Air Conditioner (AC)</option>
+                <option value="Microwave">Microwave Oven</option>
+                <option value="TV">TV (LED / Smart)</option>
+                <option value="AMC">AMC Plan</option>
+                <option value="New ">New Appliance</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="locality-filter" class="select" aria-label="Filter by locality">
+                <option value="all">All Areas</option>
+              </select>
+              <select id="sort-select" class="select" aria-label="Sort leads">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="status">By Status</option>
+                <option value="locality">Area (A–Z)</option>
+              </select>
+            </div>
           </div>
           <div class="toolbar-right">
-            <span id="row-count" style="font-size:0.81rem;color:var(--ink-subtle);margin-right:0.35rem;"></span>
+            <span id="row-count" class="row-count"></span>
+            <button type="button" class="btn btn--outline btn--sm" id="clear-filters-btn" hidden>Reset</button>
             <button type="button" class="btn btn--outline btn--sm" id="refresh-btn">Refresh</button>
           </div>
         </div>
@@ -170,51 +190,177 @@
         </div>
         <div class="empty-state" id="empty-state" hidden>
           <strong>No matching requests yet</strong>
-          <span>Submit the booking form on <code>index.html</code> or click <strong>+ Add Lead</strong> above.</span>
+          <span>Submit the booking form on <code>index.html</code> or tap <strong>+ Add Lead</strong> above.</span>
         </div>
       </section>
     </main>
+
+    <!-- Mobile Sticky Quick-Add Dock -->
+    <div class="mobile-admin-dock" aria-label="Quick admin actions">
+      <button type="button" class="btn btn--outline" id="dock-refresh-btn">Refresh</button>
+      <button type="button" class="btn btn--primary" id="dock-add-btn">+ Add Lead</button>
+    </div>
   </div>
 
-  <!-- Notes / Details Modal -->
+  <!-- Notes / Status Quick-Edit Modal -->
   <div class="modal-backdrop" id="note-modal" hidden>
     <form class="modal-card" id="note-form">
       <div class="modal-head">
         <h2 id="note-modal-title">Lead Notes</h2>
-        <button type="button" class="btn btn--outline btn--sm" id="note-close-btn">×</button>
+        <button type="button" class="btn btn--outline btn--sm" id="note-close-btn" aria-label="Close">×</button>
       </div>
-      <div id="note-meta" style="font-size:0.83rem;color:var(--ink-muted);"></div>
+      <div id="note-meta" class="modal-meta"></div>
+      <div class="field-row">
+        <div class="field">
+          <label for="note-status">Status</label>
+          <select id="note-status" class="select">
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="note-preset">Quick Note Template</label>
+          <select id="note-preset" class="select">
+            <option value="">— Tap to insert note —</option>
+            <option value="Called — no answer, retry later.">No answer — retry</option>
+            <option value="Confirmed visit — call 15 mins prior.">Confirmed — call 15m prior</option>
+            <option value="Technician assigned and on the way.">Tech assigned / on the way</option>
+            <option value="Inspection done — fixed quote shared.">Quote shared after check</option>
+            <option value="Waiting for customer approval.">Waiting for approval</option>
+            <option value="Spare part ordered — follow up tomorrow.">Part ordered — follow up</option>
+            <option value="Completed & tested — payment received.">Completed &amp; paid</option>
+            <option value="Customer cancelled / postponed.">Cancelled / postponed</option>
+          </select>
+        </div>
+      </div>
       <div class="field">
         <label for="note-textarea">Internal Technician / Follow-Up Notes</label>
-        <textarea id="note-textarea" class="textarea" rows="4" style="width:100%;" placeholder="Assigned tech, quoted amount, parts needed..."></textarea>
+        <textarea id="note-textarea" class="textarea" rows="3" placeholder="Optional extra details (tech name, quoted ₹ amount, parts)..."></textarea>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:0.55rem;">
+      <div class="modal-actions">
         <button type="button" class="btn btn--outline" id="note-cancel-btn">Cancel</button>
-        <button type="submit" class="btn btn--primary">Save Notes</button>
+        <button type="submit" class="btn btn--primary" id="note-save-btn">Save Update</button>
       </div>
     </form>
   </div>
 
-  <!-- Add Manual Walk-in / Phone Lead Modal -->
+  <!-- Add Manual Lead Modal (Dropdown-First, Minimal Typing) -->
   <div class="modal-backdrop" id="add-modal" hidden>
-    <form class="modal-card" id="add-form">
+    <form class="modal-card modal-card--wide" id="add-form">
       <div class="modal-head">
-        <h2>Add Manual Lead</h2>
-        <button type="button" class="btn btn--outline btn--sm" id="add-close-btn">×</button>
+        <h2>Add New Lead</h2>
+        <button type="button" class="btn btn--outline btn--sm" id="add-close-btn" aria-label="Close">×</button>
       </div>
+
+      <div class="auth-error" id="add-error" hidden></div>
+
       <div class="field-row">
-        <div class="field"><label for="m-name">Customer Name</label><input id="m-name" class="input" style="width:100%;" required /></div>
-        <div class="field"><label for="m-phone">Phone</label><input id="m-phone" class="input tabular" style="width:100%;" required /></div>
+        <div class="field">
+          <label for="m-name">Customer Name *</label>
+          <input id="m-name" class="input" type="text" placeholder="Full name" required autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="m-phone">Phone / WhatsApp *</label>
+          <input id="m-phone" class="input tabular" type="tel" inputmode="tel" placeholder="+91 98450 XXXXX" required autocomplete="off" />
+        </div>
       </div>
+
       <div class="field-row">
-        <div class="field"><label for="m-appliance">Appliance</label><input id="m-appliance" class="input" style="width:100%;" placeholder="Washing Machine" required /></div>
-        <div class="field"><label for="m-locality">Locality</label><input id="m-locality" class="input" style="width:100%;" placeholder="HSR Layout" required /></div>
+        <div class="field">
+          <label for="m-appliance">Appliance *</label>
+          <select id="m-appliance" class="select" required>
+            <option value="">Select appliance...</option>
+            <option value="Washing Machine">Washing Machine</option>
+            <option value="Refrigerator">Refrigerator</option>
+            <option value="Air Conditioner (AC)">Air Conditioner (AC)</option>
+            <option value="Microwave Oven">Microwave Oven</option>
+            <option value="TV (LED / Smart TV)">TV (LED / Smart TV)</option>
+            <option value="AMC Maintenance Plan">AMC Maintenance Plan</option>
+            <option value="New Appliance Enquiry">New Appliance Enquiry</option>
+            <option value="__other__">Other Appliance (type)...</option>
+          </select>
+          <input id="m-appliance-custom" class="input custom-input" type="text" placeholder="Type appliance name" hidden />
+        </div>
+        <div class="field">
+          <label for="m-locality">Bengaluru Area *</label>
+          <select id="m-locality" class="select" required>
+            <option value="">Select area...</option>
+          </select>
+          <input id="m-locality-custom" class="input custom-input" type="text" placeholder="Type locality / landmark" hidden />
+        </div>
       </div>
-      <div class="field"><label for="m-issue">Issue / Error Code</label><input id="m-issue" class="input" style="width:100%;" /></div>
-      <div class="field"><label for="m-slot">Preferred Slot</label><input id="m-slot" class="input" style="width:100%;" value="Same Day — Next Available" /></div>
-      <div style="display:flex;justify-content:flex-end;gap:0.55rem;">
+
+      <div class="field">
+        <label for="m-issue">Common Issue</label>
+        <select id="m-issue" class="select">
+          <option value="Inspection requested">Inspection requested</option>
+        </select>
+        <input id="m-issue-custom" class="input custom-input" type="text" placeholder="Optional error code or short issue note" hidden />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="m-slot">Preferred Slot</label>
+          <select id="m-slot" class="select">
+            <option value="Same Day — Next Available">Same Day — Next Available</option>
+            <option value="Emergency / ASAP (24/7)">Emergency / ASAP (24/7)</option>
+            <option value="Morning (9 AM – 12 PM)">Morning (9 AM – 12 PM)</option>
+            <option value="Afternoon (12 PM – 4 PM)">Afternoon (12 PM – 4 PM)</option>
+            <option value="Evening (4 PM – 8 PM)">Evening (4 PM – 8 PM)</option>
+            <option value="Tomorrow Morning">Tomorrow Morning</option>
+            <option value="Tomorrow Afternoon">Tomorrow Afternoon</option>
+            <option value="Confirm on call">Confirm on call</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m-source">Lead Source</label>
+          <select id="m-source" class="select">
+            <option value="phone-call">Phone Call</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="walk-in">Walk-In</option>
+            <option value="google-business">Google Business</option>
+            <option value="referral">Referral</option>
+            <option value="repeat-customer">Repeat Customer</option>
+            <option value="admin-manual">Other / Manual</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="m-status">Initial Status</label>
+          <select id="m-status" class="select">
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m-note-preset">Quick Note (optional)</label>
+          <select id="m-note-preset" class="select">
+            <option value="">None</option>
+            <option value="Confirmed visit — call 15 mins prior.">Confirmed — call 15m prior</option>
+            <option value="Technician assigned and on the way.">Tech assigned / on the way</option>
+            <option value="Quote requested before visit.">Quote requested first</option>
+            <option value="Customer will share photo on WhatsApp.">Photo coming on WhatsApp</option>
+            <option value="Urgent / same-day priority.">Urgent priority</option>
+            <option value="__other__">Custom note...</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="m-note-custom-wrap" hidden>
+        <label for="m-note-custom">Custom Note</label>
+        <input id="m-note-custom" class="input" type="text" placeholder="Short internal note..." />
+      </div>
+
+      <div class="modal-actions">
         <button type="button" class="btn btn--outline" id="add-cancel-btn">Cancel</button>
-        <button type="submit" class="btn btn--primary">Save Lead</button>
+        <button type="submit" class="btn btn--primary" id="add-submit-btn">Save Lead</button>
       </div>
     </form>
   </div>
@@ -224,14 +370,14 @@
     <form class="modal-card" id="pw-form">
       <div class="modal-head">
         <h2>Change Admin Password</h2>
-        <button type="button" class="btn btn--outline btn--sm" id="pw-close-btn">×</button>
+        <button type="button" class="btn btn--outline btn--sm" id="pw-close-btn" aria-label="Close">×</button>
       </div>
       <div style="font-size:0.82rem;color:var(--ink-muted);">Account: <strong>worldwideservices0011@gmail.com</strong>. Updating invalidates all other active sessions.</div>
       <div class="auth-error" id="pw-error" hidden></div>
-      <div class="field"><label for="pw-current">Current Password</label><input id="pw-current" class="input" type="password" style="width:100%;" required autocomplete="current-password" /></div>
-      <div class="field"><label for="pw-new">New Password (min 6 chars)</label><input id="pw-new" class="input" type="password" style="width:100%;" minlength="6" required autocomplete="new-password" /></div>
-      <div class="field"><label for="pw-confirm">Confirm New Password</label><input id="pw-confirm" class="input" type="password" style="width:100%;" minlength="6" required autocomplete="new-password" /></div>
-      <div style="display:flex;justify-content:flex-end;gap:0.55rem;">
+      <div class="field"><label for="pw-current">Current Password</label><input id="pw-current" class="input" type="password" required autocomplete="current-password" /></div>
+      <div class="field"><label for="pw-new">New Password (min 6 chars)</label><input id="pw-new" class="input" type="password" minlength="6" required autocomplete="new-password" /></div>
+      <div class="field"><label for="pw-confirm">Confirm New Password</label><input id="pw-confirm" class="input" type="password" minlength="6" required autocomplete="new-password" /></div>
+      <div class="modal-actions">
         <button type="button" class="btn btn--outline" id="pw-cancel-btn">Cancel</button>
         <button type="submit" class="btn btn--primary" id="pw-save-btn">Update Password</button>
       </div>
@@ -240,6 +386,7 @@
 
   <div class="toast" id="toast" hidden></div>
 
+  <script src="assets/js/data.js" defer></script>
   <script src="assets/js/db-config.js" defer></script>
   <script src="assets/js/db.js" defer></script>
   <script src="assets/js/admin.js" defer></script>
