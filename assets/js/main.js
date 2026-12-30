@@ -58,37 +58,58 @@
       .join("");
   }
 
-  /* 1b. Compact Tabbed Services Showcase */
+  /* 1b. Hybrid Services Showcase: Scroll on PC (>720px), Tabs on Mobile (≤720px) */
   function initServiceTabs() {
-    const tabBar = document.getElementById("service-tabs");
-    if (!tabBar) return;
-    const panels = [...document.querySelectorAll(".service-plate[data-service-panel]")];
-    const activate = (key) => {
-      tabBar.querySelectorAll(".service-tab").forEach((b) => {
-        b.setAttribute("aria-selected", String(b.dataset.serviceTab === key));
+    const jumpBar = document.querySelector(".service-jumps");
+    const plates = [...document.querySelectorAll(".service-plate[data-scroll-plate]")];
+    if (!jumpBar || !plates.length) return;
+    const pills = [...jumpBar.querySelectorAll(".service-jump[href^='#']")];
+    const isMobile = () => window.innerWidth <= 720;
+
+    const activateMobile = (targetId, scrollIntoView = false) => {
+      pills.forEach((b) => {
+        const active = b.getAttribute("href") === `#${targetId}`;
+        b.classList.toggle("is-current", active);
+        if (active && isMobile()) {
+          b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
       });
-      panels.forEach((p) => {
-        const active = p.dataset.servicePanel === key;
-        p.classList.toggle("is-active", active);
+      plates.forEach((p) => {
+        const active = p.id === targetId;
+        p.classList.toggle("is-mobile-active", active);
         if (active) {
           p.classList.add("is-in");
           p.querySelectorAll(".service-media, [data-reveal]").forEach((el) => el.classList.add("is-in"));
         }
       });
+      if (scrollIntoView && isMobile()) {
+        jumpBar.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
       sweepReveals();
     };
-    tabBar.addEventListener("click", (e) => {
-      const btn = e.target.closest(".service-tab");
-      if (!btn) return;
-      activate(btn.dataset.serviceTab);
-    });
-    // Allow footer / external jump links to switch directly to a service tab
-    document.addEventListener("click", (e) => {
-      const link = e.target.closest("[data-jump-service]");
+
+    // Default first appliance active on mobile
+    activateMobile(plates[0].id, false);
+
+    jumpBar.addEventListener("click", (e) => {
+      const link = e.target.closest(".service-jump[href^='#']");
       if (!link) return;
-      activate(link.dataset.jumpService);
+      const targetId = link.getAttribute("href").slice(1);
+      if (isMobile()) {
+        e.preventDefault();
+        activateMobile(targetId, false);
+      }
     });
-    activate("washer");
+
+    // Footer & external links to #service-* switch tab cleanly on mobile
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href^='#service-']");
+      if (!a || a.closest(".service-jumps")) return;
+      if (isMobile()) {
+        e.preventDefault();
+        activateMobile(a.getAttribute("href").slice(1), true);
+      }
+    });
   }
 
   function renderPillars() {
@@ -873,34 +894,34 @@
         }
       }
 
-      // Service photo parallax (wider glide range for tactile depth!)
-      parallaxImgs.forEach((img) => {
-        const rect = img.parentElement.getBoundingClientRect();
-        if (rect.bottom < -160 || rect.top > vh + 160) return;
-        const p = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-        img.style.setProperty("--parallax-y", `${(-p * 56).toFixed(1)}px`);
-      });
+      // Service photo parallax & scroll-linked plates (PC / >720px only; mobile uses tabs)
+      if (window.innerWidth > 720) {
+        parallaxImgs.forEach((img) => {
+          const rect = img.parentElement.getBoundingClientRect();
+          if (rect.bottom < -160 || rect.top > vh + 160) return;
+          const p = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+          img.style.setProperty("--parallax-y", `${(-p * 56).toFixed(1)}px`);
+        });
 
-      // Continuous scroll-linked depth, scale, and top progress bar on all 5 service cards
-      scrollPlates.forEach((plate) => {
-        const r = plate.getBoundingClientRect();
-        const prog = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.72 + r.height * 0.55)));
-        plate.style.setProperty("--plate-p", prog.toFixed(3));
-        const distFromCenter = (r.top + r.height * 0.5 - vh * 0.5) / vh;
-        const absD = Math.min(1, Math.abs(distFromCenter));
-        const scale = 1 - absD * 0.028;
-        const shiftY = Math.max(-18, Math.min(18, distFromCenter * 24));
-        plate.style.setProperty("--plate-scale", scale.toFixed(4));
-        plate.style.setProperty("--plate-y", `${shiftY.toFixed(1)}px`);
-      });
+        scrollPlates.forEach((plate) => {
+          const r = plate.getBoundingClientRect();
+          const prog = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.72 + r.height * 0.55)));
+          plate.style.setProperty("--plate-p", prog.toFixed(3));
+          const distFromCenter = (r.top + r.height * 0.5 - vh * 0.5) / vh;
+          const absD = Math.min(1, Math.abs(distFromCenter));
+          const scale = 1 - absD * 0.028;
+          const shiftY = Math.max(-18, Math.min(18, distFromCenter * 24));
+          plate.style.setProperty("--plate-scale", scale.toFixed(4));
+          plate.style.setProperty("--plate-y", `${shiftY.toFixed(1)}px`);
+        });
 
-      // Active service jump pill highlight
-      let activeJump = null;
-      for (const j of jumpTargets) {
-        const jr = j.el.getBoundingClientRect();
-        if (jr.top <= vh * 0.45 && jr.bottom >= vh * 0.15) activeJump = j;
+        let activeJump = null;
+        for (const j of jumpTargets) {
+          const jr = j.el.getBoundingClientRect();
+          if (jr.top <= vh * 0.45 && jr.bottom >= vh * 0.15) activeJump = j;
+        }
+        jumpTargets.forEach((j) => j.a.classList.toggle("is-current", j === activeJump));
       }
-      jumpTargets.forEach((j) => j.a.classList.toggle("is-current", j === activeJump));
 
       // Ghost numeral horizontal scroll drift (dramatic & crisp!)
       driftEls.forEach((el) => {
