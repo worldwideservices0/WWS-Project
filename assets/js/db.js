@@ -124,11 +124,16 @@
       return apiFetch("/auth/request-reset", { method: "POST", body: { email } });
     },
 
-    async resetPassword({ email, code, resetKey, newPassword }) {
+    async verifyResetCode(email, code) {
+      checkAllowedEmail(email);
+      return apiFetch("/auth/verify-reset-code", { method: "POST", body: { email, code } });
+    },
+
+    async resetPassword({ email, resetToken, code, resetKey, newPassword }) {
       checkAllowedEmail(email);
       const data = await apiFetch("/auth/reset-password", {
         method: "POST",
-        body: { email, code, resetKey, newPassword }
+        body: { email, resetToken, code, resetKey, newPassword }
       });
       if (data.token) setSession({ token: data.token, email: data.email });
       return data;

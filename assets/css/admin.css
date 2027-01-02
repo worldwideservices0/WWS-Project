@@ -718,3 +718,333 @@ a { color: inherit; text-decoration: none; }
   .mode-pill { display: none; }
   .header-right .btn { padding: 0.38rem 0.48rem; font-size: 0.72rem; }
 }
+
+/* ==========================================================================
+   Password Eye Toggle + Animated 2-Step OTP Reset Flow
+   ========================================================================== */
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.pw-input {
+  padding-right: 2.7rem !important;
+}
+.pw-toggle {
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-subtle);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.pw-toggle:hover,
+.pw-toggle:focus-visible {
+  color: var(--ink);
+  background: rgba(18, 22, 25, 0.06);
+  outline: none;
+}
+.pw-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Stepper */
+.reset-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.05rem;
+}
+.stepper-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-subtle);
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+.stepper-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-subtle);
+  transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease, transform 240ms ease;
+}
+.stepper-item.is-active { color: var(--ink); }
+.stepper-item.is-active .stepper-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  transform: scale(1.06);
+}
+.stepper-item.is-done { color: var(--teal); }
+.stepper-item.is-done .stepper-dot {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+.stepper-track {
+  flex: 1;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.stepper-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--teal));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.stepper-fill.is-half { transform: scaleX(0.45); }
+.stepper-fill.is-full { transform: scaleX(1); }
+
+/* Animated Step Panels */
+.reset-step,
+.step-animate-in {
+  animation: authStepIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes authStepIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.otp-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.78rem;
+  border-radius: 8px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-size: 0.81rem;
+  font-weight: 500;
+  margin-bottom: 0.9rem;
+}
+.otp-status.is-error {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.otp-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  flex: none;
+  animation: otpSpin 0.7s linear infinite;
+}
+.otp-spinner[hidden] { display: none; }
+@keyframes otpSpin { to { transform: rotate(360deg); } }
+
+/* 6-Box OTP Input */
+.otp-group {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+.otp-group.is-shake {
+  animation: otpShake 340ms ease;
+}
+@keyframes otpShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.otp-digit {
+  width: 100%;
+  height: 50px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  border-radius: 9px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 140ms ease;
+}
+.otp-digit:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(217, 88, 41, 0.14);
+  transform: translateY(-1px);
+}
+.otp-digit.is-filled {
+  border-color: var(--ink);
+  background: #fff;
+}
+
+.otp-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.79rem;
+  margin-bottom: 0.38rem;
+}
+.otp-expiry {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.otp-expiry.is-expired { color: var(--red); }
+.resend-btn {
+  font-family: var(--font-display);
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.resend-btn:disabled {
+  color: var(--ink-subtle);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+.otp-progress-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.otp-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--accent));
+  transform-origin: left;
+  transition: transform 0.9s linear;
+}
+
+.recovery-details {
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--line);
+  font-size: 0.8rem;
+}
+.recovery-details summary {
+  cursor: pointer;
+  color: var(--ink-subtle);
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: center;
+  list-style: none;
+}
+.recovery-details summary:hover { color: var(--ink); }
+
+.verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.56rem 0.78rem;
+  border-radius: 8px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.85rem;
+  animation: authStepIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Password Strength & Match Hint */
+.pw-strength {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.42rem;
+}
+.pw-strength-bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.28rem;
+}
+.pw-strength-bars span {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background-color 220ms ease;
+}
+.pw-strength-label {
+  font-family: var(--font-display);
+  font-size: 0.71rem;
+  font-weight: 700;
+  min-width: 44px;
+  text-align: right;
+  color: var(--ink-subtle);
+}
+.pw-match-hint {
+  margin-top: 0.32rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pw-match-hint.is-ok { color: var(--teal); }
+.pw-match-hint.is-bad { color: var(--red); }
+
+/* Animated Success Checkmark */
+.reset-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+  padding: 1.4rem 0.5rem 0.8rem;
+  color: var(--teal);
+  animation: authStepIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.reset-success strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+.reset-success span {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.success-check {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 0.35rem;
+}
+.check-ring {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: drawCheck 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.check-mark {
+  stroke-dasharray: 42;
+  stroke-dashoffset: 42;
+  animation: drawCheck 380ms cubic-bezier(0.16, 1, 0.3, 1) 240ms forwards;
+}
+@keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+@media (max-width: 390px) {
+  .otp-group { gap: 0.32rem; }
+  .otp-digit { height: 44px; font-size: 1.18rem; }
+}

@@ -419,22 +419,186 @@
 
     if (DB.mode === "local") DB.seedDemoIfEmpty();
 
-    let authView = "login"; // "setup" | "login" | "reset"
+    let authView = "login"; // "setup" | "login" | "reset-code" | "reset-password" | "reset-success"
     let authStatus = { initialized: true, allowedEmail: DB.allowedAdminEmail, setupKeyRequired: false, resetEmailEnabled: false, resetKeyEnabled: false };
+    let verifiedResetToken = "";
+    let verifiedRecoveryKey = "";
+    let expiryTimer = null;
+    let resendTimer = null;
+    let resetCodeExpiresAt = 0;
+    const OTP_TOTAL_MS = 10 * 60 * 1000;
+
+    const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.4 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.4 10.4 0 0 1 12 4c6.4 0 10 7 10 7a21.8 21.8 0 0 1-3.17 4.49"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
+
+    /* Initialize eye toggle icons on every password field */
+    document.querySelectorAll(".pw-toggle[data-pw-toggle]").forEach((btn) => {
+      btn.innerHTML = EYE_OPEN_SVG;
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.pwToggle);
+        if (!input) return;
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.setAttribute("aria-pressed", String(show));
+        btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+      });
+    });
 
     const authHeading = document.getElementById("auth-heading");
     const authSub = document.getElementById("auth-sub");
+    const emailField = document.getElementById("email-field");
     const setupKeyField = document.getElementById("setup-key-field");
-    const resetFields = document.getElementById("reset-fields");
+    const resetFlow = document.getElementById("reset-flow");
+    const resetStepCode = document.getElementById("reset-step-code");
+    const verifiedPill = document.getElementById("verified-pill");
+    const verifiedPillText = document.getElementById("verified-pill-text");
+    const resetSuccess = document.getElementById("reset-success");
+    const stepper1 = document.getElementById("stepper-1");
+    const stepper2 = document.getElementById("stepper-2");
+    const stepperFill = document.getElementById("stepper-fill");
+    const otpStatus = document.getElementById("otp-status");
+    const otpSpinner = document.getElementById("otp-spinner");
+    const otpStatusText = document.getElementById("otp-status-text");
+    const otpGroup = document.getElementById("otp-group");
+    const otpInputs = [...document.querySelectorAll(".otp-digit")];
+    const otpHidden = document.getElementById("auth-reset-code");
+    const otpExpiryEl = document.getElementById("otp-expiry");
+    const otpProgressFill = document.getElementById("otp-progress-fill");
+    const resendBtn = document.getElementById("resend-code-btn");
+    const verifyCodeBtn = document.getElementById("verify-code-btn");
+    const pwField = document.getElementById("password-field");
     const confirmField = document.getElementById("confirm-field");
     const pwLabel = document.getElementById("password-label");
     const pwInput = document.getElementById("auth-password");
     const confirmInput = document.getElementById("auth-confirm");
+    const pwStrength = document.getElementById("pw-strength");
+    const pwStrengthLabel = document.getElementById("pw-strength-label");
+    const pwStrengthBars = [...document.querySelectorAll("#pw-strength .pw-strength-bars span")];
+    const pwMatchHint = document.getElementById("pw-match-hint");
     const emailInput = document.getElementById("auth-email");
     const submitBtn = document.getElementById("auth-submit-btn");
     const toggleResetBtn = document.getElementById("toggle-reset-btn");
     const errBox = document.getElementById("auth-error");
     const infoBox = document.getElementById("auth-info");
+
+    function clearResetTimers() {
+      clearInterval(expiryTimer);
+      clearInterval(resendTimer);
+      expiryTimer = null;
+      resendTimer = null;
+    }
+
+    function setOtpStatus(text, { loading = false, error = false } = {}) {
+      if (otpStatusText) otpStatusText.textContent = text;
+      if (otpSpinner) otpSpinner.hidden = !loading;
+      if (otpStatus) otpStatus.classList.toggle("is-error", error);
+    }
+
+    function startExpiryTimer(expiresAt) {
+      clearInterval(expiryTimer);
+      resetCodeExpiresAt = expiresAt || Date.now() + OTP_TOTAL_MS;
+      const tick = () => {
+        const leftMs = Math.max(0, resetCodeExpiresAt - Date.now());
+        const totalSec = Math.ceil(leftMs / 1000);
+        const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+        const ss = String(totalSec % 60).padStart(2, "0");
+        if (otpExpiryEl) {
+          otpExpiryEl.textContent = leftMs > 0 ? `Valid for ${mm}:${ss}` : "Code expired — resend below";
+          otpExpiryEl.classList.toggle("is-expired", leftMs <= 0);
+        }
+        if (otpProgressFill) {
+          otpProgressFill.style.transform = `scaleX(${Math.min(1, leftMs / OTP_TOTAL_MS).toFixed(4)})`;
+        }
+        if (leftMs <= 0) clearInterval(expiryTimer);
+      };
+      tick();
+      expiryTimer = setInterval(tick, 1000);
+    }
+
+    function startResendCooldown(seconds = 45) {
+      clearInterval(resendTimer);
+      let left = seconds;
+      if (!resendBtn) return;
+      const tick = () => {
+        if (left > 0) {
+          resendBtn.disabled = true;
+          resendBtn.textContent = `Resend in ${left}s`;
+          left -= 1;
+        } else {
+          resendBtn.disabled = false;
+          resendBtn.textContent = "Resend Code";
+          clearInterval(resendTimer);
+        }
+      };
+      tick();
+      resendTimer = setInterval(tick, 1000);
+    }
+
+    function getOtpValue() {
+      const code = otpInputs.map((i) => i.value.replace(/\D/g, "")).join("");
+      if (otpHidden) otpHidden.value = code;
+      return code;
+    }
+
+    function clearOtpInputs() {
+      otpInputs.forEach((i) => { i.value = ""; i.classList.remove("is-filled"); });
+      if (otpHidden) otpHidden.value = "";
+    }
+
+    function shakeOtp() {
+      if (!otpGroup) return;
+      otpGroup.classList.remove("is-shake");
+      void otpGroup.offsetWidth;
+      otpGroup.classList.add("is-shake");
+    }
+
+    async function sendResetOtp() {
+      errBox.hidden = true;
+      infoBox.hidden = true;
+      setOtpStatus(`Sending 6-digit code to ${DB.allowedAdminEmail}…`, { loading: true });
+      if (resendBtn) resendBtn.disabled = true;
+      try {
+        const res = await DB.requestPasswordReset(emailInput.value || DB.allowedAdminEmail);
+        setOtpStatus("Code sent! Check your inbox and enter the 6 digits below.");
+        startExpiryTimer(res.expiresAt || Date.now() + OTP_TOTAL_MS);
+        startResendCooldown(res.cooldownSeconds || 45);
+        clearOtpInputs();
+        otpInputs[0]?.focus();
+      } catch (err) {
+        setOtpStatus(err.message || "Could not send code. Check email settings or use recovery key.", { error: true });
+        startResendCooldown(15);
+      }
+    }
+
+    function updatePasswordStrength() {
+      if (!pwStrength || authView === "login") return;
+      const val = pwInput.value || "";
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/\d/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
+      const colors = ["#d95829", "#d97706", "#0284c7", "#15756f"];
+      const labels = ["Weak", "Fair", "Good", "Strong"];
+      pwStrengthBars.forEach((bar, i) => {
+        bar.style.backgroundColor = val && i < score ? colors[Math.max(0, score - 1)] : "var(--line)";
+      });
+      if (pwStrengthLabel) {
+        pwStrengthLabel.textContent = val ? labels[Math.max(0, score - 1)] : "";
+        pwStrengthLabel.style.color = val ? colors[Math.max(0, score - 1)] : "var(--ink-subtle)";
+      }
+      if (pwMatchHint && !confirmField.hidden) {
+        const cv = confirmInput.value || "";
+        if (!cv) { pwMatchHint.hidden = true; return; }
+        const ok = cv === val && val.length >= 6;
+        pwMatchHint.hidden = false;
+        pwMatchHint.textContent = ok ? "Passwords match ✓" : "Passwords do not match";
+        pwMatchHint.className = `pw-match-hint ${ok ? "is-ok" : "is-bad"}`;
+      }
+    }
+    pwInput?.addEventListener("input", updatePasswordStrength);
+    confirmInput?.addEventListener("input", updatePasswordStrength);
 
     function renderAuthView(view) {
       authView = view;
@@ -442,38 +606,123 @@
       infoBox.hidden = true;
       if (emailInput) emailInput.value = authStatus.allowedEmail || DB.allowedAdminEmail;
 
+      if (view !== "reset-code") {
+        // Keep timers clean when leaving reset flow
+        if (view === "login" || view === "setup") clearResetTimers();
+      }
+
       if (view === "setup") {
         authHeading.textContent = "Create Admin Password";
         authSub.innerHTML = `First-time setup locked exclusively to <strong>${esc(DB.allowedAdminEmail)}</strong>.`;
+        emailField.hidden = false;
         setupKeyField.hidden = !authStatus.setupKeyRequired;
-        resetFields.hidden = true;
+        resetFlow.hidden = true;
+        pwField.hidden = false;
+        pwInput.required = true;
         confirmField.hidden = false;
         confirmInput.required = true;
+        pwStrength.hidden = false;
         pwLabel.textContent = "New Password (min 6 chars)";
         pwInput.autocomplete = "new-password";
+        submitBtn.hidden = false;
         submitBtn.textContent = "Create Account & Enter";
         toggleResetBtn.hidden = true;
-      } else if (view === "reset") {
-        authHeading.textContent = "Recreate Admin Password";
-        authSub.innerHTML = `Reset strictly for <strong>${esc(DB.allowedAdminEmail)}</strong> using a 6-digit email code or server recovery key.`;
+        updatePasswordStrength();
+      } else if (view === "reset-code") {
+        verifiedResetToken = "";
+        verifiedRecoveryKey = "";
+        authHeading.textContent = "Reset Admin Password";
+        authSub.innerHTML = `We auto-send a 6-digit code to <strong>${esc(DB.allowedAdminEmail)}</strong> (valid 10 min).`;
+        emailField.hidden = true;
         setupKeyField.hidden = true;
-        resetFields.hidden = false;
-        confirmField.hidden = false;
-        confirmInput.required = true;
-        pwLabel.textContent = "New Password (min 6 chars)";
-        pwInput.autocomplete = "new-password";
-        submitBtn.textContent = "Save New Password & Sign In";
+        resetFlow.hidden = false;
+        resetStepCode.hidden = false;
+        verifiedPill.hidden = true;
+        resetSuccess.hidden = true;
+        pwField.hidden = true;
+        pwInput.required = false;
+        confirmField.hidden = true;
+        confirmInput.required = false;
+        pwStrength.hidden = true;
+        submitBtn.hidden = true;
+        stepper1.className = "stepper-item is-active";
+        stepper1.querySelector(".stepper-dot").textContent = "1";
+        stepper2.className = "stepper-item";
+        stepperFill.className = "stepper-fill is-half";
         toggleResetBtn.hidden = false;
         toggleResetBtn.textContent = "← Back to Sign In";
+        sendResetOtp();
+      } else if (view === "reset-password") {
+        clearResetTimers();
+        authHeading.textContent = "Set New Password";
+        authSub.innerHTML = `Choose a strong new password for <strong>${esc(DB.allowedAdminEmail)}</strong>.`;
+        emailField.hidden = true;
+        setupKeyField.hidden = true;
+        resetFlow.hidden = false;
+        resetStepCode.hidden = true;
+        verifiedPill.hidden = false;
+        verifiedPillText.textContent = verifiedRecoveryKey
+          ? "Recovery key ready — set your new password"
+          : "Code verified — set your new password";
+        resetSuccess.hidden = true;
+        stepper1.className = "stepper-item is-done";
+        stepper1.querySelector(".stepper-dot").textContent = "✓";
+        stepper2.className = "stepper-item is-active";
+        stepperFill.className = "stepper-fill is-full";
+        pwField.hidden = false;
+        pwField.classList.remove("step-animate-in");
+        void pwField.offsetWidth;
+        pwField.classList.add("step-animate-in");
+        pwInput.value = "";
+        confirmInput.value = "";
+        pwInput.required = true;
+        confirmField.hidden = false;
+        confirmField.classList.add("step-animate-in");
+        confirmInput.required = true;
+        pwStrength.hidden = false;
+        if (pwMatchHint) pwMatchHint.hidden = true;
+        pwLabel.textContent = "New Password (min 6 chars)";
+        pwInput.autocomplete = "new-password";
+        submitBtn.hidden = false;
+        submitBtn.textContent = "Save New Password & Sign In";
+        toggleResetBtn.hidden = false;
+        toggleResetBtn.textContent = "← Start Over / Sign In";
+        updatePasswordStrength();
+        setTimeout(() => pwInput.focus(), 60);
+      } else if (view === "reset-success") {
+        clearResetTimers();
+        authHeading.textContent = "All Set!";
+        authSub.textContent = "Your password has been updated securely.";
+        emailField.hidden = true;
+        setupKeyField.hidden = true;
+        resetFlow.hidden = false;
+        resetStepCode.hidden = true;
+        verifiedPill.hidden = true;
+        resetSuccess.hidden = false;
+        stepper1.className = "stepper-item is-done";
+        stepper1.querySelector(".stepper-dot").textContent = "✓";
+        stepper2.className = "stepper-item is-done";
+        stepper2.querySelector(".stepper-dot").textContent = "✓";
+        stepperFill.className = "stepper-fill is-full";
+        pwField.hidden = true;
+        confirmField.hidden = true;
+        pwStrength.hidden = true;
+        submitBtn.hidden = true;
+        toggleResetBtn.hidden = true;
       } else {
         authHeading.textContent = "Admin Sign In";
         authSub.innerHTML = `Single-account access locked exclusively to <strong>${esc(DB.allowedAdminEmail)}</strong>.`;
+        emailField.hidden = false;
         setupKeyField.hidden = true;
-        resetFields.hidden = true;
+        resetFlow.hidden = true;
+        pwField.hidden = false;
+        pwInput.required = true;
         confirmField.hidden = true;
         confirmInput.required = false;
+        pwStrength.hidden = true;
         pwLabel.textContent = "Password";
         pwInput.autocomplete = "current-password";
+        submitBtn.hidden = false;
         submitBtn.textContent = "Sign In";
         toggleResetBtn.hidden = false;
         toggleResetBtn.textContent = "Forgot / Recreate Password?";
@@ -504,32 +753,115 @@
     }
 
     toggleResetBtn?.addEventListener("click", () => {
-      renderAuthView(authView === "reset" ? "login" : "reset");
+      const inReset = authView.startsWith("reset");
+      renderAuthView(inReset ? "login" : "reset-code");
     });
 
-    document.getElementById("send-code-btn")?.addEventListener("click", async () => {
+    resendBtn?.addEventListener("click", () => {
+      if (resendBtn.disabled) return;
+      sendResetOtp();
+    });
+
+    async function handleVerifyCode() {
+      const code = getOtpValue();
       errBox.hidden = true;
-      infoBox.hidden = true;
-      try {
-        const res = await DB.requestPasswordReset(emailInput.value);
-        infoBox.textContent = res.message || `6-digit reset code sent to ${DB.allowedAdminEmail}.`;
-        infoBox.hidden = false;
-      } catch (err) {
-        errBox.textContent = err.message || "Could not send reset code.";
+      if (code.length !== 6) {
+        errBox.textContent = "Please enter all 6 digits from the email.";
         errBox.hidden = false;
+        shakeOtp();
+        return;
       }
+      const orig = verifyCodeBtn.textContent;
+      verifyCodeBtn.disabled = true;
+      verifyCodeBtn.textContent = "Verifying…";
+      try {
+        const res = await DB.verifyResetCode(emailInput.value || DB.allowedAdminEmail, code);
+        verifiedResetToken = res.resetToken;
+        verifiedRecoveryKey = "";
+        renderAuthView("reset-password");
+      } catch (err) {
+        errBox.textContent = err.message || "Incorrect or expired code.";
+        errBox.hidden = false;
+        shakeOtp();
+        otpInputs.forEach((i) => i.select());
+      } finally {
+        verifyCodeBtn.disabled = false;
+        verifyCodeBtn.textContent = orig;
+      }
+    }
+
+    verifyCodeBtn?.addEventListener("click", handleVerifyCode);
+
+    document.getElementById("use-key-btn")?.addEventListener("click", () => {
+      const k = (document.getElementById("auth-reset-key")?.value || "").trim();
+      errBox.hidden = true;
+      if (!k) {
+        errBox.textContent = "Enter your server ADMIN_RESET_KEY first.";
+        errBox.hidden = false;
+        return;
+      }
+      verifiedRecoveryKey = k;
+      verifiedResetToken = "";
+      renderAuthView("reset-password");
     });
 
-    /* Unified Auth Form (Setup / Login / Reset) */
+    /* 6-Box OTP Keyboard + Paste + Auto-Verify */
+    otpInputs.forEach((inp, idx) => {
+      inp.addEventListener("input", () => {
+        const clean = inp.value.replace(/\D/g, "");
+        if (clean.length > 1) {
+          clean.slice(0, 6).split("").forEach((ch, ci) => {
+            if (otpInputs[ci]) { otpInputs[ci].value = ch; otpInputs[ci].classList.add("is-filled"); }
+          });
+          otpInputs[Math.min(clean.length, 5)]?.focus();
+        } else {
+          inp.value = clean;
+          inp.classList.toggle("is-filled", Boolean(clean));
+          if (clean && idx < otpInputs.length - 1) otpInputs[idx + 1].focus();
+        }
+        if (getOtpValue().length === 6) handleVerifyCode();
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !inp.value && idx > 0) {
+          otpInputs[idx - 1].value = "";
+          otpInputs[idx - 1].classList.remove("is-filled");
+          otpInputs[idx - 1].focus();
+        } else if (e.key === "ArrowLeft" && idx > 0) {
+          otpInputs[idx - 1].focus();
+        } else if (e.key === "ArrowRight" && idx < otpInputs.length - 1) {
+          otpInputs[idx + 1].focus();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          handleVerifyCode();
+        }
+      });
+      inp.addEventListener("paste", (e) => {
+        const txt = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+        const digits = txt.replace(/\D/g, "").slice(0, 6);
+        if (!digits) return;
+        e.preventDefault();
+        digits.split("").forEach((ch, ci) => {
+          if (otpInputs[ci]) { otpInputs[ci].value = ch; otpInputs[ci].classList.add("is-filled"); }
+        });
+        otpInputs[Math.min(digits.length - 1, 5)]?.focus();
+        if (digits.length === 6) handleVerifyCode();
+      });
+    });
+
+    /* Unified Auth Form (Setup / Login / Reset Step 2) */
     document.getElementById("auth-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (authView === "reset-code") {
+        handleVerifyCode();
+        return;
+      }
       errBox.hidden = true;
       infoBox.hidden = true;
       const email = emailInput.value.trim();
       const pw = pwInput.value;
       const orig = submitBtn.textContent;
       submitBtn.disabled = true;
-      submitBtn.textContent = "Please wait...";
+      submitBtn.textContent = "Please wait…";
 
       try {
         if (authView === "setup") {
@@ -541,16 +873,21 @@
           });
           showDashboard();
           showToast("Admin account created in Turso.");
-        } else if (authView === "reset") {
+        } else if (authView === "reset-password") {
           if (pw !== confirmInput.value) throw new Error("Passwords do not match.");
           await DB.resetPassword({
             email,
-            code: document.getElementById("auth-reset-code")?.value.trim() || "",
-            resetKey: document.getElementById("auth-reset-key")?.value || "",
+            resetToken: verifiedResetToken || undefined,
+            resetKey: verifiedRecoveryKey || undefined,
             newPassword: pw
           });
-          showDashboard();
-          showToast("Password recreated & signed in.");
+          verifiedResetToken = "";
+          verifiedRecoveryKey = "";
+          renderAuthView("reset-success");
+          setTimeout(() => {
+            showDashboard();
+            showToast("Password updated & signed in.");
+          }, 950);
         } else {
           await DB.signIn(email, pw);
           showDashboard();

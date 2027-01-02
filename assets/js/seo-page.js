@@ -30,6 +30,34 @@
     panel.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
   }
 
+  /* Accessible Desktop Header Dropdowns */
+  const drops = [...document.querySelectorAll(".nav-drop")];
+  if (drops.length) {
+    const closeDrops = (except = null) => {
+      drops.forEach((d) => {
+        if (d !== except) {
+          d.classList.remove("is-open");
+          d.querySelector(".nav-drop-btn")?.setAttribute("aria-expanded", "false");
+        }
+      });
+    };
+    drops.forEach((d) => {
+      const btn = d.querySelector(".nav-drop-btn");
+      btn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !d.classList.contains("is-open");
+        closeDrops(d);
+        d.classList.toggle("is-open", willOpen);
+        btn.setAttribute("aria-expanded", String(willOpen));
+      });
+    });
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".nav-drop-panel") && !e.target.closest("a")) return;
+      closeDrops();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrops(); });
+  }
+
   /* FAQ Accordion */
   document.querySelectorAll(".faq-list").forEach((list) => {
     list.addEventListener("click", (e) => {

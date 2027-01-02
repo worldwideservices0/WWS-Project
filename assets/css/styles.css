@@ -1027,12 +1027,14 @@ html.js-anim .service-plate .service-media.is-in .service-media-reveal {
   transform: scale(1);
 }
 .service-media img {
+  display: block;
   width: 100%;
-  height: 122%;
-  margin-top: -11%;
+  height: 100%;
+  margin-top: 0;
   object-fit: cover;
-  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.03);
-  will-change: transform;
+  object-position: center;
+  transform: none;
+  will-change: auto;
 }
 .service-index {
   position: absolute;

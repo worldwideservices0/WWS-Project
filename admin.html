@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/admin.css" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=2" />
 </head>
 <body>
   <!-- Auth Gate (used in api mode; skipped in local preview) -->
@@ -35,7 +35,7 @@
       <div class="auth-error" id="auth-error" hidden></div>
       <div class="auth-info" id="auth-info" hidden></div>
 
-      <div class="field" style="margin-bottom:0.85rem;">
+      <div class="field" id="email-field" style="margin-bottom:0.85rem;">
         <label for="auth-email">Admin Email (Locked)</label>
         <input id="auth-email" class="input" type="email" value="worldwideservices0011@gmail.com" required autocomplete="username" />
       </div>
@@ -43,32 +43,100 @@
       <!-- Optional setup secret (only displayed on first-time setup if SETUP_SECRET is enabled) -->
       <div class="field" id="setup-key-field" style="margin-bottom:0.85rem;" hidden>
         <label for="auth-setup-key">Setup Secret</label>
-        <input id="auth-setup-key" class="input" type="password" placeholder="Server SETUP_SECRET" />
+        <div class="pw-wrap">
+          <input id="auth-setup-key" class="input pw-input" type="password" placeholder="Server SETUP_SECRET" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" data-pw-toggle="auth-setup-key"></button>
+        </div>
       </div>
 
-      <!-- Reset method fields (code OR recovery key) -->
-      <div id="reset-fields" hidden style="display:grid;gap:0.75rem;margin-bottom:0.85rem;">
-        <div class="field">
-          <label for="auth-reset-code">6-Digit Email Code</label>
-          <div style="display:flex;gap:0.5rem;">
-            <input id="auth-reset-code" class="input tabular" type="text" style="flex:1;" placeholder="123456" inputmode="numeric" maxlength="6" />
-            <button type="button" class="btn btn--outline btn--sm" id="send-code-btn">Send Code</button>
+      <!-- Animated 2-Step Password Reset Flow -->
+      <div id="reset-flow" hidden>
+        <div class="reset-stepper" aria-label="Reset progress">
+          <div class="stepper-item is-active" id="stepper-1">
+            <span class="stepper-dot">1</span>
+            <span>Verify Code</span>
+          </div>
+          <div class="stepper-track"><span class="stepper-fill" id="stepper-fill"></span></div>
+          <div class="stepper-item" id="stepper-2">
+            <span class="stepper-dot">2</span>
+            <span>New Password</span>
           </div>
         </div>
-        <div class="field" id="reset-key-wrap">
-          <label for="auth-reset-key">Or Recovery Key (ADMIN_RESET_KEY)</label>
-          <input id="auth-reset-key" class="input" type="password" placeholder="Optional server recovery key" />
+
+        <!-- Step 1: Autosent 6-Digit OTP Verification -->
+        <div class="reset-step" id="reset-step-code">
+          <div class="otp-status" id="otp-status">
+            <span class="otp-spinner" id="otp-spinner" aria-hidden="true"></span>
+            <span id="otp-status-text">Sending 6-digit code…</span>
+          </div>
+
+          <div class="otp-group" id="otp-group" role="group" aria-label="Enter 6-digit verification code">
+            <input class="otp-digit tabular" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" />
+            <input class="otp-digit tabular" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+            <input class="otp-digit tabular" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+            <input class="otp-digit tabular" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+            <input class="otp-digit tabular" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+            <input class="otp-digit tabular" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+          </div>
+          <input id="auth-reset-code" type="hidden" />
+
+          <div class="otp-timer-row">
+            <span class="otp-expiry" id="otp-expiry">Valid for 10:00</span>
+            <button type="button" class="resend-btn" id="resend-code-btn" disabled>Resend Code</button>
+          </div>
+          <div class="otp-progress-track"><span class="otp-progress-fill" id="otp-progress-fill"></span></div>
+
+          <button type="button" class="btn btn--primary" id="verify-code-btn" style="width:100%;padding:0.74rem;margin-top:0.85rem;">Verify Code</button>
+
+          <details class="recovery-details" id="recovery-details">
+            <summary>Use recovery key instead (ADMIN_RESET_KEY)</summary>
+            <div class="field" style="margin-top:0.6rem;">
+              <label for="auth-reset-key">Server Recovery Key</label>
+              <div class="pw-wrap">
+                <input id="auth-reset-key" class="input pw-input" type="password" placeholder="Enter ADMIN_RESET_KEY" />
+                <button type="button" class="pw-toggle" aria-label="Show recovery key" aria-pressed="false" data-pw-toggle="auth-reset-key"></button>
+              </div>
+              <button type="button" class="btn btn--outline btn--sm" id="use-key-btn" style="width:100%;margin-top:0.5rem;">Continue with Recovery Key →</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- Step 2 Verified Badge -->
+        <div class="verified-pill" id="verified-pill" hidden>
+          <span aria-hidden="true">✓</span>
+          <span id="verified-pill-text">Code verified — set your new password</span>
+        </div>
+
+        <!-- Step 3 Animated Success Screen -->
+        <div class="reset-success" id="reset-success" hidden>
+          <svg class="success-check" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <circle cx="28" cy="28" r="25" stroke="currentColor" stroke-width="3" class="check-ring" />
+            <path d="M17 29l7.5 7.5L39 21" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" class="check-mark" />
+          </svg>
+          <strong>Password Updated!</strong>
+          <span>Opening your dashboard…</span>
         </div>
       </div>
 
       <div class="field" id="password-field" style="margin-bottom:0.85rem;">
         <label for="auth-password" id="password-label">Password</label>
-        <input id="auth-password" class="input" type="password" minlength="6" required autocomplete="current-password" />
+        <div class="pw-wrap">
+          <input id="auth-password" class="input pw-input" type="password" minlength="6" required autocomplete="current-password" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" data-pw-toggle="auth-password"></button>
+        </div>
+        <div class="pw-strength" id="pw-strength" hidden>
+          <div class="pw-strength-bars"><span></span><span></span><span></span><span></span></div>
+          <span class="pw-strength-label" id="pw-strength-label"></span>
+        </div>
       </div>
 
       <div class="field" id="confirm-field" style="margin-bottom:1.05rem;" hidden>
         <label for="auth-confirm">Confirm Password</label>
-        <input id="auth-confirm" class="input" type="password" minlength="6" autocomplete="new-password" />
+        <div class="pw-wrap">
+          <input id="auth-confirm" class="input pw-input" type="password" minlength="6" autocomplete="new-password" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" data-pw-toggle="auth-confirm"></button>
+        </div>
+        <div class="pw-match-hint" id="pw-match-hint" hidden></div>
       </div>
 
       <button type="submit" class="btn btn--primary" id="auth-submit-btn" style="width:100%;padding:0.75rem;">Sign In</button>
@@ -388,9 +456,27 @@
       </div>
       <div style="font-size:0.82rem;color:var(--ink-muted);">Account: <strong>worldwideservices0011@gmail.com</strong>. Updating invalidates all other active sessions.</div>
       <div class="auth-error" id="pw-error" hidden></div>
-      <div class="field"><label for="pw-current">Current Password</label><input id="pw-current" class="input" type="password" required autocomplete="current-password" /></div>
-      <div class="field"><label for="pw-new">New Password (min 6 chars)</label><input id="pw-new" class="input" type="password" minlength="6" required autocomplete="new-password" /></div>
-      <div class="field"><label for="pw-confirm">Confirm New Password</label><input id="pw-confirm" class="input" type="password" minlength="6" required autocomplete="new-password" /></div>
+      <div class="field">
+        <label for="pw-current">Current Password</label>
+        <div class="pw-wrap">
+          <input id="pw-current" class="input pw-input" type="password" required autocomplete="current-password" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" data-pw-toggle="pw-current"></button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pw-new">New Password (min 6 chars)</label>
+        <div class="pw-wrap">
+          <input id="pw-new" class="input pw-input" type="password" minlength="6" required autocomplete="new-password" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" data-pw-toggle="pw-new"></button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pw-confirm">Confirm New Password</label>
+        <div class="pw-wrap">
+          <input id="pw-confirm" class="input pw-input" type="password" minlength="6" required autocomplete="new-password" />
+          <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" data-pw-toggle="pw-confirm"></button>
+        </div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn btn--outline" id="pw-cancel-btn">Cancel</button>
         <button type="submit" class="btn btn--primary" id="pw-save-btn">Update Password</button>
@@ -402,7 +488,7 @@
 
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/db-config.js" defer></script>
-  <script src="assets/js/db.js" defer></script>
-  <script src="assets/js/admin.js" defer></script>
+  <script src="assets/js/db.js?v=2" defer></script>
+  <script src="assets/js/admin.js?v=2" defer></script>
 </body>
 </html>

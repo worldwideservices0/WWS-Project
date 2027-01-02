@@ -748,16 +748,44 @@
     });
   }
 
-  /* 6. Mobile Nav */
+  /* 6. Mobile Nav & Accessible Header Dropdowns */
   function initMobileNav() {
     const toggle = document.getElementById("nav-toggle");
     const panel = document.getElementById("mobile-nav");
     const closeBtn = document.getElementById("mobile-nav-close");
-    if (!toggle || !panel) return;
-    const close = () => { panel.classList.remove("is-open"); toggle.setAttribute("aria-expanded", "false"); document.body.style.overflow = ""; };
-    toggle.addEventListener("click", () => { panel.classList.add("is-open"); toggle.setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; });
-    closeBtn?.addEventListener("click", close);
-    panel.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+    if (toggle && panel) {
+      const close = () => { panel.classList.remove("is-open"); toggle.setAttribute("aria-expanded", "false"); document.body.style.overflow = ""; };
+      toggle.addEventListener("click", () => { panel.classList.add("is-open"); toggle.setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; });
+      closeBtn?.addEventListener("click", close);
+      panel.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+    }
+
+    const drops = [...document.querySelectorAll(".nav-drop")];
+    if (drops.length) {
+      const closeDrops = (except = null) => {
+        drops.forEach((d) => {
+          if (d !== except) {
+            d.classList.remove("is-open");
+            d.querySelector(".nav-drop-btn")?.setAttribute("aria-expanded", "false");
+          }
+        });
+      };
+      drops.forEach((d) => {
+        const btn = d.querySelector(".nav-drop-btn");
+        btn?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const willOpen = !d.classList.contains("is-open");
+          closeDrops(d);
+          d.classList.toggle("is-open", willOpen);
+          btn.setAttribute("aria-expanded", String(willOpen));
+        });
+      });
+      document.addEventListener("click", (e) => {
+        if (e.target.closest(".nav-drop-panel") && !e.target.closest("a")) return;
+        closeDrops();
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrops(); });
+    }
   }
 
   /* 7. Counters */
@@ -880,11 +908,8 @@
 
       if (prefersReduced) return;
 
-      // Hero background parallax only (desktop >1024px; never fade hero text so mobile scroll-up is always crisp!)
-      if (hero && window.innerWidth > 1024 && sy < hero.offsetHeight * 1.35) {
-        const hp = Math.min(1, Math.max(0, sy / Math.max(1, hero.offsetHeight)));
-        hero.style.setProperty("--hero-y", `${(hp * 42).toFixed(1)}px`);
-      } else if (hero) {
+      // Keep hero background image static on scroll (no scroll parallax)
+      if (hero) {
         hero.style.setProperty("--hero-y", "0px");
       }
 
@@ -897,25 +922,14 @@
         }
       }
 
-      // Service photo parallax & scroll-linked plates (PC / >720px only; mobile uses tabs)
+      // Scroll-linked plate progress bar & active jump pill (images stay static — no parallax!)
       if (window.innerWidth > 720) {
-        parallaxImgs.forEach((img) => {
-          const rect = img.parentElement.getBoundingClientRect();
-          if (rect.bottom < -160 || rect.top > vh + 160) return;
-          const p = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-          img.style.setProperty("--parallax-y", `${(-p * 56).toFixed(1)}px`);
-        });
-
         scrollPlates.forEach((plate) => {
           const r = plate.getBoundingClientRect();
           const prog = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.72 + r.height * 0.55)));
           plate.style.setProperty("--plate-p", prog.toFixed(3));
-          const distFromCenter = (r.top + r.height * 0.5 - vh * 0.5) / vh;
-          const absD = Math.min(1, Math.abs(distFromCenter));
-          const scale = 1 - absD * 0.028;
-          const shiftY = Math.max(-18, Math.min(18, distFromCenter * 24));
-          plate.style.setProperty("--plate-scale", scale.toFixed(4));
-          plate.style.setProperty("--plate-y", `${shiftY.toFixed(1)}px`);
+          plate.style.setProperty("--plate-scale", "1");
+          plate.style.setProperty("--plate-y", "0px");
         });
 
         let activeJump = null;
