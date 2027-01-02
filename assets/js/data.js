@@ -9,13 +9,13 @@ window.WWS_DATA = {
   brand: {
     name: "Worldwide Services",
     shortName: "WWS",
-    domain: "https://worldwideservices.in", // TODO: Update to your exact live domain
+    domain: "https://worldwideservicess.in",
     city: "Bengaluru",
     region: "Karnataka",
     phoneDisplay: "+91 81500 27079",
     phoneRaw: "+918150027079",
     whatsappNumber: "918150027079",
-    email: "care@worldwideservices.in", // TODO: Replace with your real email
+    email: "care@worldwideservicess.in",
     address: "Bengaluru, Karnataka, India", // TODO: Add exact street address & PIN for Local SEO
     hours: "Mon – Sun · Open 24 Hours (Emergency Visits Available)",
     inspectionFee: 299,

@@ -78,6 +78,7 @@ async function cliResetPassword() {
 const PUBLIC_FILES = new Set([
   "/index.html",
   "/admin.html",
+  "/google2ef255338ad60dba.html",
   "/favicon.svg",
   "/site.webmanifest",
   "/robots.txt",

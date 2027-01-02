@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#101417"/>
-  <rect x="7" y="7" width="50" height="50" rx="10" stroke="#f0ece4" stroke-width="2.6" opacity="0.9"/>
-  <path d="M16.5 23.5L23.5 42L32 27L40.5 42L47.5 23.5" stroke="#f0ece4" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="49" cy="15" r="4.5" fill="#d95829"/>
+  <defs>
+    <mask id="wws-fav-mask">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M9.5 42.8 Q30.5 27 51 33.4" stroke="#000" stroke-width="6.8" stroke-linecap="round" fill="none"/>
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#101417"/>
+  <path mask="url(#wws-fav-mask)" fill="#faf8f4" d="M10.5 19.5 H16.8 L20.9 37.8 L26.9 23.2 H32.1 L38.1 37.8 L42.2 19.5 H48.5 L41.4 46 H35.3 L29.5 32.1 L23.7 46 H17.6 Z"/>
+  <path d="M10.8 42 Q30.5 27 49.4 33" stroke="#faf8f4" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+  <circle cx="49.5" cy="42.6" r="4.1" fill="#d95829"/>
 </svg>

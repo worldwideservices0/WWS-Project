@@ -16,10 +16,17 @@
   <section class="auth-screen" id="auth-screen" hidden>
     <form class="auth-card" id="auth-form">
       <div class="auth-brand">
-        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect x="2.5" y="2.5" width="31" height="31" rx="7" fill="#101417" />
-          <path d="M9.5 13L13.5 23.5L18 15L22.5 23.5L26.5 13" stroke="#f0ece4" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="27.5" cy="9" r="2.2" fill="#d95829" />
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <mask id="wws-m-adm-auth">
+              <rect width="64" height="64" fill="#fff" />
+              <path d="M9.5 42.8 Q30.5 27 51 33.4" stroke="#000" stroke-width="6.8" stroke-linecap="round" fill="none" />
+            </mask>
+          </defs>
+          <rect width="64" height="64" rx="15" fill="#101417" />
+          <path mask="url(#wws-m-adm-auth)" fill="#faf8f4" d="M10.5 19.5 H16.8 L20.9 37.8 L26.9 23.2 H32.1 L38.1 37.8 L42.2 19.5 H48.5 L41.4 46 H35.3 L29.5 32.1 L23.7 46 H17.6 Z" />
+          <path d="M10.8 42 Q30.5 27 49.4 33" stroke="#faf8f4" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          <circle cx="49.5" cy="42.6" r="4.1" fill="#d95829" />
         </svg>
         <span>Worldwide Services</span>
       </div>
@@ -79,10 +86,17 @@
       <div class="app-header-inner">
         <div class="header-top-row">
           <div class="header-brand">
-            <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <rect x="2.5" y="2.5" width="31" height="31" rx="7" stroke="#f0ece4" stroke-width="1.8" />
-              <path d="M9.5 13L13.5 23.5L18 15L22.5 23.5L26.5 13" stroke="#f0ece4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="27.5" cy="9" r="2.2" fill="#d95829" />
+            <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <defs>
+                <mask id="wws-m-adm-hdr">
+                  <rect width="64" height="64" fill="#fff" />
+                  <path d="M9.5 42.8 Q30.5 27 51 33.4" stroke="#000" stroke-width="7.2" stroke-linecap="round" fill="none" />
+                </mask>
+              </defs>
+              <rect x="2.5" y="2.5" width="59" height="59" rx="15" stroke="#f0ece4" stroke-width="2.6" opacity="0.28" />
+              <path mask="url(#wws-m-adm-hdr)" fill="#faf8f4" d="M10.5 19.5 H16.8 L20.9 37.8 L26.9 23.2 H32.1 L38.1 37.8 L42.2 19.5 H48.5 L41.4 46 H35.3 L29.5 32.1 L23.7 46 H17.6 Z" />
+              <path d="M10.8 42 Q30.5 27 49.4 33" stroke="#faf8f4" stroke-width="3.4" stroke-linecap="round" fill="none" />
+              <circle cx="49.5" cy="42.6" r="4.3" fill="#d95829" />
             </svg>
             <span>WWS Admin</span>
             <span class="mode-pill" id="mode-pill">Local Preview</span>
