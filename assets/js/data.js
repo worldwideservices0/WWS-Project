@@ -22,7 +22,7 @@ window.WWS_DATA = {
     warrantyMonths: 6,
     yearsExperience: 12,
     appliancesRepaired: 150000,
-    localitiesCount: 137
+    localitiesCount: 175
   },
 
   brands: [
@@ -70,7 +70,7 @@ window.WWS_DATA = {
       tag: "30-SECOND DISPATCH",
       title: "Book online or share a photo on WhatsApp",
       body: "Choose your appliance, locality, and preferred window. Send the blinking error code or a quick clip on WhatsApp so your technician arrives prepared with likely parts.",
-      meta: "Same-day slots across 137+ localities · 24/7 emergency desk"
+      meta: "Same-day slots across 175+ localities · 24/7 emergency desk"
     },
     {
       index: "02",
@@ -360,7 +360,7 @@ window.WWS_DATA = {
     },
     {
       q: "Are emergency visits available outside office hours?",
-      a: "Yes. Our desk operates Monday through Sunday, 24 hours, including emergency doorstep support across 137+ Bengaluru localities."
+      a: "Yes. Our desk operates Monday through Sunday, 24 hours, including emergency doorstep support across 175+ Bengaluru localities."
     }
   ]
 };

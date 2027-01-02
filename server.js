@@ -1,19 +1,26 @@
 /* ==========================================================================
-   Worldwide Services — Zero-Dependency Standalone Server (Node 18+)
-   Serves static website + Turso-backed /api/* endpoints.
-   Usage:
-     node server.js                    -> Starts web + API server
-     node server.js --reset-password   -> Recreates admin password in Turso
+   Worldwide Services — Zero-Dependency Standalone SSR + API Server (Node 18+)
+   Serves:
+     - Full homepage (index.html)
+     - 144+ SSR SEO routes (services, brands, localities, directories, blog)
+     - Dynamic XML sitemap index + sub-sitemaps (/sitemap.xml, /sitemap-*.xml)
+     - Genuine HTTP 404 responses for unknown URLs (zero soft-404s)
+     - Gzip compression & cache headers for Core Web Vitals
+     - Turso-backed /api/* endpoints + /admin dashboard
    ========================================================================== */
 "use strict";
 
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
+const zlib = require("node:zlib");
 const readline = require("node:readline");
 const { handleApi } = require("./lib/wws-api");
 const { ensureSchema, query } = require("./lib/turso");
 const sec = require("./lib/security");
+const { getPageByPath } = require("./lib/seo/registry");
+const { renderPage, render404Page } = require("./lib/seo/templates");
+const { getSitemapXml } = require("./lib/seo/sitemap");
 
 const ROOT = __dirname;
 
@@ -74,15 +81,14 @@ async function cliResetPassword() {
   }
 }
 
-/* Safe static allowlist (never serves .env, lib/, api/, server.js, *.sql, etc.) */
+/* Safe static allowlist (never serves .env, lib/, api/, scripts/, server.js, *.sql, etc.) */
 const PUBLIC_FILES = new Set([
   "/index.html",
   "/admin.html",
   "/google2ef255338ad60dba.html",
   "/favicon.svg",
   "/site.webmanifest",
-  "/robots.txt",
-  "/sitemap.xml"
+  "/robots.txt"
 ]);
 
 const MIME = {
@@ -94,68 +100,179 @@ const MIME = {
   ".jpeg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8"
 };
 
-function serveStatic(req, res, pathname) {
+const COMPRESSIBLE = new Set([".html", ".css", ".js", ".svg", ".xml", ".txt", ".webmanifest"]);
+const CSP_HEADER =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://*.turso.io https://api.resend.com;";
+
+function applySecurityHeaders(res) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Content-Security-Policy", CSP_HEADER);
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+}
+
+function sendBuffer(req, res, statusCode, contentType, bodyBuf, cacheControl, compress = true, extraHeaders = {}) {
+  res.statusCode = statusCode;
+  res.setHeader("Content-Type", contentType);
+  if (cacheControl) res.setHeader("Cache-Control", cacheControl);
+  applySecurityHeaders(res);
+  for (const [k, v] of Object.entries(extraHeaders)) res.setHeader(k, v);
+
+  const acceptEnc = String(req.headers["accept-encoding"] || "");
+  if (compress && bodyBuf.length > 512 && /\bgzip\b/i.test(acceptEnc)) {
+    const gz = zlib.gzipSync(bodyBuf);
+    res.setHeader("Content-Encoding", "gzip");
+    res.setHeader("Vary", "Accept-Encoding");
+    res.setHeader("Content-Length", gz.length);
+    return res.end(req.method === "HEAD" ? undefined : gz);
+  }
+  res.setHeader("Content-Length", bodyBuf.length);
+  return res.end(req.method === "HEAD" ? undefined : bodyBuf);
+}
+
+/* Pre-render static SSR cache map for zero-overhead millisecond responses */
+const ssrHtmlCache = new Map();
+
+function serveStaticOrSsr(req, res, pathname) {
   if (pathname === "/favicon.ico") {
     res.statusCode = 204;
     res.end();
     return;
   }
-  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (normalized === "/admin.html") {
+
+  /* 1. Dynamic XML Sitemap Index & Sub-Sitemaps */
+  const sitemapXml = getSitemapXml(pathname);
+  if (sitemapXml) {
+    return sendBuffer(
+      req,
+      res,
+      200,
+      "application/xml; charset=utf-8",
+      Buffer.from(sitemapXml, "utf8"),
+      "public, max-age=3600",
+      true
+    );
+  }
+
+  /* 2. Canonical Redirects (zero duplicate URLs!) */
+  if (pathname === "/admin.html" || pathname === "/admin/") {
     res.statusCode = 301;
     res.setHeader("Location", "/admin");
-    res.end();
-    return;
+    return res.end();
   }
-  let target = normalized === "/" || normalized === "/index" ? "/index.html"
-    : normalized === "/admin" ? "/admin.html"
-    : normalized;
-
-  // Refresh-safe SPA fallback for clean page routes (never exposes dotfiles, /api, /lib, or missing assets)
-  const isCleanPageRoute =
-    !PUBLIC_FILES.has(target) &&
-    !target.startsWith("/assets/") &&
-    !target.startsWith("/api/") &&
-    !target.startsWith("/lib/") &&
-    !target.startsWith("/.") &&
-    !path.extname(target);
-  if (isCleanPageRoute && String(req.headers.accept || "").includes("text/html")) {
-    target = "/index.html";
+  if (pathname === "/index" || pathname === "/index.html" || pathname === "/index/") {
+    res.statusCode = 301;
+    res.setHeader("Location", "/");
+    return res.end();
   }
 
-  if (!PUBLIC_FILES.has(target) && !target.startsWith("/assets/")) {
-    res.statusCode = 404;
-    res.end("Not Found");
-    return;
+  /* 3. Admin Dashboard */
+  if (pathname === "/admin") {
+    const adminPath = path.join(ROOT, "admin.html");
+    if (!fs.existsSync(adminPath)) {
+      return sendBuffer(req, res, 404, "text/plain; charset=utf-8", Buffer.from("Not Found"), "no-store", false);
+    }
+    return sendBuffer(
+      req,
+      res,
+      200,
+      "text/html; charset=utf-8",
+      fs.readFileSync(adminPath),
+      "no-store",
+      true,
+      { "X-Robots-Tag": "noindex, nofollow" }
+    );
   }
-  const safePath = path.normalize(target).replace(/^(\.\.(\/|\\|$))+/, "");
+
+  /* 4. Homepage */
+  if (pathname === "/") {
+    const homePath = path.join(ROOT, "index.html");
+    return sendBuffer(
+      req,
+      res,
+      200,
+      "text/html; charset=utf-8",
+      fs.readFileSync(homePath),
+      "no-cache",
+      true
+    );
+  }
+
+  /* 5. SSR Published SEO Routes (with trailing-slash 301 canonicalization) */
+  if (!pathname.startsWith("/assets/") && !PUBLIC_FILES.has(pathname)) {
+    const withSlash = pathname.endsWith("/") ? pathname : `${pathname}/`;
+    const seoPage = getPageByPath(withSlash);
+    if (seoPage && seoPage.type !== "home") {
+      if (!pathname.endsWith("/")) {
+        res.statusCode = 301;
+        res.setHeader("Location", withSlash);
+        return res.end();
+      }
+      let html = ssrHtmlCache.get(seoPage.path);
+      if (!html) {
+        html = renderPage(seoPage);
+        if (html) ssrHtmlCache.set(seoPage.path, html);
+      }
+      if (html) {
+        return sendBuffer(
+          req,
+          res,
+          200,
+          "text/html; charset=utf-8",
+          Buffer.from(html, "utf8"),
+          "public, max-age=300",
+          true
+        );
+      }
+    }
+
+    /* 6. Genuine HTTP 404 for unknown URLs (never soft-404 index.html!) */
+    const notFoundHtml = render404Page(pathname);
+    return sendBuffer(
+      req,
+      res,
+      404,
+      "text/html; charset=utf-8",
+      Buffer.from(notFoundHtml, "utf8"),
+      "no-store",
+      true,
+      { "X-Robots-Tag": "noindex, follow" }
+    );
+  }
+
+  /* 7. Allowlisted Public Static Files & /assets/* */
+  const safePath = path.normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, "");
   const fullPath = path.join(ROOT, safePath);
-  if (!fullPath.startsWith(path.join(ROOT, "assets")) && !PUBLIC_FILES.has(target)) {
-    res.statusCode = 403;
-    res.end("Forbidden");
-    return;
+  if (!fullPath.startsWith(path.join(ROOT, "assets")) && !PUBLIC_FILES.has(pathname)) {
+    return sendBuffer(req, res, 403, "text/plain; charset=utf-8", Buffer.from("Forbidden"), "no-store", false);
   }
   if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
-    res.statusCode = 404;
-    res.end("Not Found");
-    return;
+    return sendBuffer(req, res, 404, "text/plain; charset=utf-8", Buffer.from("Not Found"), "no-store", false);
   }
+
   const ext = path.extname(fullPath).toLowerCase();
-  res.setHeader("Content-Type", MIME[ext] || "application/octet-stream");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://*.turso.io https://api.resend.com;");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  if (target === "/admin.html") {
-    res.setHeader("X-Robots-Tag", "noindex, nofollow");
-    res.setHeader("Cache-Control", "no-store");
-  }
-  fs.createReadStream(fullPath).pipe(res);
+  const isImage = [".jpg", ".jpeg", ".png", ".webp", ".avif", ".svg"].includes(ext);
+  const cacheControl =
+    pathname === "/google2ef255338ad60dba.html" ? "no-cache" :
+    isImage ? "public, max-age=604800" :
+    ext === ".css" || ext === ".js" ? "public, max-age=3600" :
+    "public, max-age=300";
+
+  return sendBuffer(
+    req,
+    res,
+    200,
+    MIME[ext] || "application/octet-stream",
+    fs.readFileSync(fullPath),
+    cacheControl,
+    COMPRESSIBLE.has(ext)
+  );
 }
 
 if (process.argv.includes("--reset-password")) {
@@ -177,7 +294,7 @@ if (process.argv.includes("--reset-password")) {
     if (pathname.startsWith("/api/")) {
       return handleApi(req, res);
     }
-    return serveStatic(req, res, pathname);
+    return serveStaticOrSsr(req, res, pathname);
   });
   server.listen(port, () => {
     console.log(`Worldwide Services server running at http://localhost:${port}`);
@@ -187,8 +304,7 @@ if (process.argv.includes("--reset-password")) {
       console.warn("WARNING: TURSO_AUTH_TOKEN is not set yet. Copy .env.example to .env and add your Turso token.");
     }
 
-    /* Keep-alive ping driven by .env / environment variables.
-       Defaults to every 10 minutes; uses KEEP_ALIVE_URL or Render's RENDER_EXTERNAL_URL. */
+    /* Keep-alive ping driven by .env / environment variables. */
     const keepAliveBase = String(process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || "").trim().replace(/\/+$/, "");
     const intervalMins = Math.max(1, Number(process.env.KEEP_ALIVE_INTERVAL_MINUTES || 10) || 10);
     if (keepAliveBase && process.env.DISABLE_KEEP_ALIVE !== "true") {

@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://worldwideservicess.in/</loc>
-    <lastmod>2027-01-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://worldwideservicess.in/sitemap-services.xml</loc>
+    <lastmod>2027-01-02</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://worldwideservicess.in/sitemap-brands.xml</loc>
+    <lastmod>2027-01-02</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://worldwideservicess.in/sitemap-locations.xml</loc>
+    <lastmod>2027-01-02</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://worldwideservicess.in/sitemap-blog.xml</loc>
+    <lastmod>2027-01-02</lastmod>
+  </sitemap>
+</sitemapindex>
